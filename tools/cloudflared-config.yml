@@ -1,0 +1,9 @@
+# 开源示例配置：请替换为你的 Cloudflare 命名隧道与域名
+# 凭证文件请放在本机安全位置，切勿提交到 Git
+tunnel: YOUR_TUNNEL_UUID_HERE
+credentials-file: ./tools/cf-credentials.json
+
+ingress:
+  - hostname: chat.example.com
+    service: http://127.0.0.1:8100
+  - service: http_status:404

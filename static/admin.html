@@ -1,0 +1,3739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>AI镜像聊天助手 · 管理台</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("xz_theme");
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f0f2f5;
+      --panel: #ffffff;
+      --border: #d9dee5;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --user: #ccfbf1;
+      --assistant: #f3f4f6;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --warn: #a16207;
+      --chip-bg: #e5e7eb;
+      --soft-bg: #fafafa;
+      --section-bg: #eef2f6;
+      --input-bg: #ffffff;
+      --hover-bg: rgba(15, 23, 42, 0.04);
+      --active-bg: #f0fdfa;
+      --track-bg: #e5e7eb;
+      --link: #0f766e;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --panel: #1a222c;
+      --border: #2d3a47;
+      --text: #e7eef5;
+      --muted: #9aa8b5;
+      --primary: #2dd4bf;
+      --user: #134e4a;
+      --assistant: #243040;
+      --ok: #4ade80;
+      --bad: #f87171;
+      --warn: #fbbf24;
+      --chip-bg: #243040;
+      --soft-bg: #151c24;
+      --section-bg: #151c24;
+      --input-bg: #121820;
+      --hover-bg: rgba(255, 255, 255, 0.06);
+      --active-bg: #134e4a;
+      --track-bg: #2d3a47;
+      --link: #5eead4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--link); }
+    .hidden { display: none !important; }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .admin-section {
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--section-bg);
+      overflow: hidden;
+    }
+    .admin-section > .section-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 0;
+      background: transparent;
+      padding: 12px 14px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--text);
+      text-align: left;
+    }
+    .admin-section > .section-head:hover {
+      background: var(--hover-bg);
+    }
+    .admin-section > .section-head .section-title {
+      font-size: 1.02rem;
+      font-weight: 650;
+    }
+    .admin-section > .section-head .section-hint {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .admin-section > .section-head .chev {
+      color: var(--muted);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .admin-section.open > .section-head .chev {
+      transform: rotate(90deg);
+    }
+    .admin-section > .section-head .section-attn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .admin-section > .section-head .attn-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .admin-section > .section-head .attn-pill {
+      background: #78350f;
+      color: #fde68a;
+      border-color: #d97706;
+    }
+    .admin-section.has-attention:not(.open) {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+      animation: attnPulse 1.8s ease-in-out infinite;
+    }
+    html[data-theme="dark"] .admin-section.has-attention:not(.open) {
+      border-color: #d97706;
+      box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.45);
+    }
+    @keyframes attnPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+    }
+    .attention-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 0.9rem;
+    }
+    .attention-bar.visible { display: flex; }
+    html[data-theme="dark"] .attention-bar {
+      background: #451a03;
+      border-color: #d97706;
+      color: #fde68a;
+    }
+    .attention-bar .attn-label {
+      font-weight: 650;
+      margin-right: 2px;
+    }
+    .attention-bar .attn-chip {
+      border: 1px solid #f59e0b;
+      background: #fff;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .attention-bar .attn-chip:hover { background: #fef3c7; }
+    html[data-theme="dark"] .attention-bar .attn-chip {
+      background: #78350f;
+      color: #fde68a;
+      border-color: #d97706;
+    }
+    html[data-theme="dark"] .attention-bar .attn-chip:hover { background: #92400e; }
+    .panel-attn {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      vertical-align: middle;
+    }
+    html[data-theme="dark"] .panel-attn {
+      background: #78350f;
+      color: #fde68a;
+      border-color: #d97706;
+    }
+    .admin-section > .section-body {
+      display: none;
+      padding: 0 12px 12px;
+    }
+    .admin-section.open > .section-body {
+      display: block;
+    }
+    .admin-section .panel {
+      margin-bottom: 12px;
+    }
+    .admin-section .panel:last-child {
+      margin-bottom: 0;
+    }
+    .usage-bars {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .usage-bar-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--soft-bg);
+    }
+    .usage-bar-row .bar-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+    .usage-bar-track {
+      height: 8px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .usage-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .audit-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .audit-filters input,
+    .audit-filters select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+    .auth-wrap {
+      max-width: 420px;
+      margin: 48px auto;
+      padding: 0 16px 40px;
+    }
+    .auth-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px 20px;
+    }
+    .auth-card label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    .auth-card input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+    .auth-card .hint {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .auth-error {
+      color: var(--bad);
+      min-height: 1.2em;
+      margin: 10px 0 0;
+      font-size: 0.9rem;
+    }
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .health-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--soft-bg);
+    }
+    .health-item .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .health-item .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-all;
+      color: var(--text);
+    }
+    .health-item.ok .value { color: var(--ok); }
+    .health-item.bad .value { color: var(--bad); }
+    .health-item.warn .value { color: var(--warn); }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    input, button, select, textarea { font: inherit; color: var(--text); }
+    input, select, textarea {
+      flex: 1;
+      min-width: 140px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--input-bg);
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+    html[data-theme="dark"] button:not(.secondary):not(.danger-btn):not(.warn):not(.ok):not(.danger) {
+      color: #0f1419;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    a.goto-chat,
+    a.ext-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      background: var(--chip-bg);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+    }
+    a.goto-chat:hover,
+    a.ext-link:hover,
+    button.secondary:hover {
+      background: var(--hover-bg);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .session-list {
+      max-height: 62vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .session-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      background: var(--soft-bg);
+    }
+    .session-item:hover { border-color: var(--primary); }
+    .session-item.active {
+      border-color: var(--primary);
+      background: var(--active-bg);
+    }
+    .session-item .uid { font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    .session-item .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .session-item .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .session-item .danger {
+      background: #fecaca;
+      color: #7f1d1d;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    html[data-theme="dark"] .session-item .danger,
+    html[data-theme="dark"] button.danger-btn {
+      background: #3f1d1d;
+      color: #fecaca;
+    }
+    button.danger-btn {
+      background: #fecaca;
+      color: #7f1d1d;
+    }
+    .status { color: var(--muted); font-size: 0.88rem; }
+    .empty { color: var(--muted); padding: 12px 4px; font-size: 0.9rem; }
+    .who { color: var(--muted); font-size: 0.9rem; }
+    .error { color: var(--bad); }
+    .messages {
+      max-height: 62vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .message {
+      border-radius: 8px;
+      padding: 6px 10px;
+      line-height: 1.45;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .message.user { background: var(--user); }
+    .message.assistant {
+      background: transparent;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+    }
+    .message.assistant .msg-bubble {
+      background: var(--assistant);
+      border-radius: 8px;
+      padding: 6px 10px;
+      max-width: 100%;
+    }
+    .message.assistant .msg-bubble.follow {
+      margin-top: 0;
+    }
+    .message.assistant .msg-meta,
+    .message.assistant .anno-list,
+    .message.assistant .mod-actions {
+      padding: 0 4px;
+    }
+    .msg-meta {
+      margin-top: 3px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .message .mod-actions {
+      margin-top: 4px;
+      opacity: 0.55;
+    }
+    .message:hover .mod-actions {
+      opacity: 1;
+    }
+    .message .anno-list {
+      margin-top: 4px;
+      padding: 4px 6px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+    html[data-theme="dark"] .message .anno-list {
+      background: #3a2e14;
+      border-color: #786028;
+      color: var(--text);
+    }
+    .status { color: var(--muted); font-size: 0.88rem; }
+    .error { color: var(--bad); font-size: 0.9rem; margin-top: 8px; min-height: 1.2em; }
+    .empty { color: var(--muted); padding: 12px 4px; }
+    code { font-size: 0.78rem; color: var(--text); }
+    .who { font-size: 0.9rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .badge.online { background: #dcfce7; color: #166534; }
+    .badge.banned { background: #fee2e2; color: #991b1b; }
+    .badge.cooldown { background: #fef3c7; color: #92400e; }
+    .badge.detention { background: #ffedd5; color: #9a3412; }
+    .badge.admin { background: #e0e7ff; color: #3730a3; }
+    .badge.formal { background: #dbeafe; color: #1e40af; }
+    .badge.informal { background: #f3e8ff; color: #6b21a8; }
+    html[data-theme="dark"] .badge.online { background: #14532d; color: #bbf7d0; }
+    html[data-theme="dark"] .badge.banned { background: #7f1d1d; color: #fecaca; }
+    html[data-theme="dark"] .badge.cooldown { background: #78350f; color: #fde68a; }
+    html[data-theme="dark"] .badge.detention { background: #7c2d12; color: #fdba74; }
+    html[data-theme="dark"] .badge.admin { background: #312e81; color: #c7d2fe; }
+    html[data-theme="dark"] .badge.formal { background: #1e3a8a; color: #bfdbfe; }
+    html[data-theme="dark"] .badge.informal { background: #581c87; color: #e9d5ff; }
+    .mod-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .mod-actions button {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+    .mod-actions button.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .mod-actions button.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    html[data-theme="dark"] .mod-actions button.warn {
+      background: #78350f;
+      color: #fde68a;
+    }
+    html[data-theme="dark"] .mod-actions button.ok {
+      background: #14532d;
+      color: #bbf7d0;
+    }
+    html[data-theme="dark"] .mod-actions button.danger,
+    html[data-theme="dark"] .mod-actions button.secondary {
+      color: var(--text);
+    }
+    .layout-mod {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .layout-mod { grid-template-columns: 1fr; }
+    }
+    .message.highlight {
+      outline: 2px solid #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+    }
+    .message .anno-list .anno-item {
+      margin-bottom: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #fde68a;
+    }
+    .message .anno-list .anno-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .anno-panel {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .session-item.clickable:hover {
+      border-color: var(--warn);
+      background: var(--active-bg);
+    }
+    .anno-panel textarea,
+    .notice-box textarea {
+      width: 100%;
+      min-height: 64px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      resize: vertical;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <h1>管理台登录</h1>
+      <p class="hint">仅管理员可进入。请使用管理员账号（如 DemoAdmin）登录。</p>
+      <form id="adminLoginForm">
+        <label for="adminUsername">昵称</label>
+        <input id="adminUsername" autocomplete="username" maxlength="16" required value="DemoAdmin" />
+        <label for="adminPassword">密码</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required />
+        <div style="margin-top:16px;">
+          <button id="adminLoginBtn" type="submit" style="width:100%;">登录管理台</button>
+        </div>
+        <div id="adminAuthError" class="auth-error"></div>
+      </form>
+      <p class="hint" style="margin-top:16px;">
+        朋友聊天请去 <a href="/">/</a> · 本页不开放注册
+      </p>
+    </div>
+  </div>
+
+  <div id="appView" class="page hidden">
+    <div class="toolbar" style="justify-content: space-between; margin-bottom: 8px;">
+      <div>
+        <h1>AI镜像聊天助手 · 管理台</h1>
+        <p class="subtitle" style="margin-bottom:0;">
+          健康状态、按用户汇总与对话记录。
+          API 文档：<a href="/docs" target="_blank">/docs</a>
+        </p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span id="adminWho" class="who"></span>
+        <button id="adminThemeBtn" class="secondary" type="button" title="切换深色/浅色（与聊天页共用）">深色</button>
+        <a id="gotoChatBtn" class="goto-chat" href="/">进入聊天页</a>
+        <button id="adminLogoutBtn" class="secondary" type="button">退出</button>
+      </div>
+    </div>
+
+    <div id="attentionBar" class="attention-bar" role="status" aria-live="polite">
+      <span class="attn-label">待处理</span>
+      <span id="attentionBarChips"></span>
+    </div>
+
+        <section class="admin-section open" data-section="overview">
+      <button type="button" class="section-head" aria-expanded="true">
+        <span>
+          <span class="section-title">概览</span>
+          <span class="section-hint"> · 健康 · API 用量</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="section-body">
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">服务健康</h2>
+          <button id="refreshHealthBtn" class="secondary" type="button">刷新健康</button>
+        </div>
+        <div id="healthGrid" class="health-grid">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="healthStatus" class="status" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="panel" id="llmUsagePanel">
+      <div class="toolbar" style="justify-content: space-between;">
+        <h2 style="margin:0;">API 用量与费用</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="deepseekUsageLink" class="ext-link" href="https://platform.deepseek.com/usage" target="_blank" rel="noopener noreferrer">
+            DeepSeek 官方用量
+          </a>
+          <button id="refreshUsageBtn" class="secondary" type="button">刷新</button>
+        </div>
+      </div>
+      <p class="status" style="margin:0 0 10px;">
+        按 DeepSeek V4 Flash 官方价粗估：输入命中 ¥0.02 / 未命中 ¥1 / 输出 ¥2（每百万 tokens）。仅统计本服务成功记账的调用；账单以官网为准。
+      </p>
+        <div id="usageSummary" class="health-grid">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="usageBars" class="usage-bars"></div>
+        <div id="usageRecent" class="session-list" style="max-height:200px;margin-top:10px;">
+          <div class="empty">暂无明细</div>
+        </div>
+        <div id="usageStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+      </div>
+    </section>
+    <section class="admin-section open" data-section="users">
+      <button type="button" class="section-head" aria-expanded="true">
+        <span>
+          <span class="section-title">用户运营</span>
+          <span class="section-attn" data-attn-for="users" hidden></span>
+          <span class="section-hint"> · 用户 · 邀请 · 密码重置 · 在线</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="section-body">
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">注册用户汇总</h2>
+          <button id="refreshUsersBtn" class="secondary" type="button">刷新用户</button>
+        </div>
+        <div id="usersList" class="session-list" style="max-height:320px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="usersStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="panel" id="invitePanel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">邀请码</h2>
+          <button id="refreshInviteBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <p class="status" style="margin:0 0 10px;">
+          生成须验证你的登录密码。8 位字母/数字；无主码 24 小时后自动删除；已绑定码不可改删（删用户时一并清除）。
+        </p>
+        <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;">
+          <input id="inviteAdminPassword" type="password" maxlength="64" placeholder="管理员登录密码"
+            style="min-width:200px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;" />
+          <button id="generateInviteBtn" type="button">生成邀请码</button>
+        </div>
+        <div id="inviteList" class="session-list" style="height:240px;max-height:240px;overflow-y:auto;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="inviteStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="panel" id="inviteRequestPanel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">邀请码申请<span id="inviteRequestPanelAttn" class="panel-attn" hidden></span></h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="inviteRequestFilter" style="border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;">
+              <option value="pending">待处理</option>
+              <option value="all">全部</option>
+              <option value="approved">已通过</option>
+              <option value="rejected">已拒绝</option>
+            </select>
+            <button id="refreshInviteRequestBtn" class="secondary" type="button">刷新</button>
+          </div>
+        </div>
+        <div id="inviteRequestList" class="session-list" style="max-height:280px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="inviteRequestStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="layout-mod">
+        <div class="panel">
+          <div class="toolbar" style="justify-content: space-between;">
+            <h2 style="margin:0;">密码重置请求<span id="resetPanelAttn" class="panel-attn" hidden></span></h2>
+            <button id="refreshResetsBtn" class="secondary" type="button">刷新</button>
+          </div>
+          <div id="resetList" class="session-list" style="max-height:220px;">
+            <div class="empty">加载中...</div>
+          </div>
+          <div id="resetStatus" class="status" style="margin-top:8px;"></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar" style="justify-content: space-between;">
+            <h2 style="margin:0;">当前在线</h2>
+            <button id="refreshOnlineBtn" class="secondary" type="button">刷新</button>
+          </div>
+          <div id="onlineList" class="session-list" style="max-height:220px;">
+            <div class="empty">加载中...</div>
+          </div>
+          <div id="onlineStatus" class="status" style="margin-top:8px;"></div>
+          <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+            <label for="broadcastNoticeInput" style="display:block;font-size:0.85rem;color:var(--muted);margin-bottom:6px;">群发留言给当前在线用户</label>
+            <textarea id="broadcastNoticeInput" maxlength="1000" rows="2"
+              placeholder="留言内容（与单发留言相同弹窗）"
+              style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;resize:vertical;"></textarea>
+            <div class="toolbar" style="margin-top:8px;">
+              <button id="broadcastNoticeBtn" type="button">群发在线留言</button>
+            </div>
+            <div id="broadcastNoticeStatus" class="status" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="admin-section" data-section="feedback">
+      <button type="button" class="section-head" aria-expanded="false">
+        <span>
+          <span class="section-title">内容与反馈</span>
+          <span class="section-attn" data-attn-for="feedback" hidden></span>
+          <span class="section-hint"> · 评价 · 反馈 · 留言 · 彩蛋 · 成就</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="section-body">
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">点赞 / 点踩统计</h2>
+          <button id="refreshFeedbackBtn" class="secondary" type="button">刷新评价</button>
+        </div>
+        <div id="feedbackSummary" class="health-grid" style="margin-bottom:12px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="feedbackList" class="session-list" style="max-height:240px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="feedbackStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="layout-mod">
+        <div class="panel">
+          <div class="toolbar" style="justify-content: space-between;">
+            <h2 style="margin:0;">用户反馈<span id="suggestionPanelAttn" class="panel-attn" hidden></span></h2>
+            <button id="refreshSuggestionsBtn" class="secondary" type="button">刷新</button>
+          </div>
+          <div id="suggestionList" class="session-list" style="max-height:220px;">
+            <div class="empty">加载中...</div>
+          </div>
+          <div id="suggestionStatus" class="status" style="margin-top:8px;"></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar" style="justify-content: space-between;">
+            <h2 style="margin:0;">留言记录</h2>
+            <button id="refreshNoticesBtn" class="secondary" type="button">刷新</button>
+          </div>
+          <div id="noticeListAdmin" class="session-list" style="max-height:220px;">
+            <div class="empty">加载中...</div>
+          </div>
+          <div id="noticeStatusAdmin" class="status" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+  <div class="panel" id="eggPanel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">彩蛋触发</h2>
+          <button id="refreshEggBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <div id="eggSummary" class="health-grid" style="margin-bottom:12px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div class="toolbar" style="margin-bottom:8px;">
+          <label for="eggKindSelect" class="status" style="margin:0;">触发明细</label>
+          <select id="eggKindSelect" style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:200px;">
+            <option value="classic">原彩蛋（DeepSeek）</option>
+            <option value="coffee">请开发者喝咖啡</option>
+          </select>
+        </div>
+        <div id="eggList" class="session-list" style="height:220px;max-height:220px;overflow-y:auto;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="eggStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="panel" id="achievementPanel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">成就达成</h2>
+          <button id="refreshAchievementsBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <p class="status" style="margin:0 0 10px;">按用户查看其已达成成就，或按成就查看触发过的用户。</p>
+        <div id="achievementSummary" class="health-grid" style="margin-bottom:12px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;">
+            <input type="radio" name="achievementViewMode" value="user" checked />
+            按用户
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;">
+            <input type="radio" name="achievementViewMode" value="achievement" />
+            按成就
+          </label>
+        </div>
+        <div id="achievementUserControls" class="toolbar" style="margin-bottom:8px;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="achievementUserSearch" maxlength="64" placeholder="搜索昵称或用户ID" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:160px;flex:1;" />
+          <select id="achievementUserSelect" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:200px;max-width:280px;flex:1.4;">
+            <option value="">选择用户…</option>
+          </select>
+        </div>
+        <div id="achievementIdControls" class="toolbar" style="margin-bottom:8px;flex-wrap:wrap;gap:8px;align-items:center;display:none;">
+          <input id="achievementIdSearch" maxlength="64" placeholder="搜索成就名" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:160px;flex:1;" />
+          <select id="achievementIdSelect" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:220px;max-width:360px;flex:1.4;">
+            <option value="">选择成就…</option>
+          </select>
+        </div>
+        <div id="achievementListAdmin" class="session-list" style="max-height:320px;">
+          <div class="empty">请选择用户或成就</div>
+        </div>
+        <div id="achievementStatusAdmin" class="status" style="margin-top:8px;"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+        <h3 style="margin:0 0 8px;font-size:1rem;">手动授予成就</h3>
+        <p class="status" style="margin:0 0 10px;">指定用户与成就后立刻写入；对方若在线，心跳后会弹出成就提示。</p>
+        <div class="toolbar" style="margin-bottom:8px;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="grantAchievementUserSearch" maxlength="64" placeholder="搜索用户" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:120px;flex:1;" />
+          <select id="grantAchievementUserSelect" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:160px;flex:1.2;">
+            <option value="">选择用户…</option>
+          </select>
+        </div>
+        <div class="toolbar" style="margin-bottom:8px;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="grantAchievementIdSearch" maxlength="64" placeholder="搜索成就" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:120px;flex:1;" />
+          <select id="grantAchievementIdSelect" autocomplete="off"
+            style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);min-width:180px;flex:1.4;">
+            <option value="">选择成就…</option>
+          </select>
+          <button id="grantAchievementBtn" type="button">授予</button>
+        </div>
+        <div id="grantAchievementStatus" class="status" style="margin-top:4px;"></div>
+      </div>
+      </div>
+    </section>
+    <section class="admin-section" data-section="site">
+      <button type="button" class="section-head" aria-expanded="false">
+        <span>
+          <span class="section-title">站点配置</span>
+          <span class="section-hint"> · 横幅 · 近况 · 版本 · 公告</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="section-body">
+  <div class="panel" id="bannerPanel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">用户端滚动横幅</h2>
+          <button id="refreshBannerBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <p class="status" style="margin:0 0 10px;">修改后用户端会在心跳时立即看到新内容（置顶滚动）。</p>
+        <textarea id="bannerContentInput" maxlength="500" rows="2"
+          placeholder="横幅滚动文案"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;resize:vertical;"></textarea>
+        <div class="toolbar" style="margin-top:8px;">
+          <button id="saveBannerBtn" type="button">保存横幅</button>
+        </div>
+        <div id="bannerStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">主人近况</h2>
+          <button id="refreshOwnerStatusBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <p class="status" style="margin:0 0 10px;">小事保留约 15 天（管理员登录时自动清理过期）；大事永久，可手动删除。AI镜像聊天助手只能复述此处内容，不会编造。</p>
+        <div class="toolbar" style="margin-bottom:8px;flex-wrap:wrap;">
+          <select id="ownerStatusKind" style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);">
+            <option value="minor">小事（15 天）</option>
+            <option value="major">大事（永久）</option>
+          </select>
+        </div>
+        <textarea id="ownerStatusContent" maxlength="2000" rows="3"
+          placeholder="写一条近况，例如：这周在忙实习验收 / 下周可能回学校…"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical;margin-bottom:10px;"></textarea>
+        <div class="toolbar" style="margin-bottom:12px;">
+          <button id="addOwnerStatusBtn" type="button">添加近况</button>
+        </div>
+        <div id="ownerStatusList" class="session-list" style="max-height:280px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="ownerStatusStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">版本与已知问题</h2>
+          <button id="refreshVersionNotesBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <p class="status" style="margin:0 0 10px;">发布后用户可在设置中查看；不会弹窗打断聊天。</p>
+        <input id="versionNoteTitle" maxlength="120" placeholder="标题，例如 v1.3.0 更新"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;margin-bottom:8px;" />
+        <textarea id="versionNoteContent" maxlength="8000" rows="4"
+          placeholder="更新内容 / 已知问题 / 修复说明…"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical;margin-bottom:10px;"></textarea>
+        <div class="toolbar" style="margin-bottom:12px;">
+          <button id="publishVersionNoteBtn" type="button">发布更新说明</button>
+        </div>
+        <div id="versionNoteList" class="session-list" style="max-height:260px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="versionNoteStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">全员公告</h2>
+          <button id="refreshAnnouncementsBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <p class="status" style="margin:0 0 10px;">向所有已注册用户同时发布；用户在线会弹窗，离线则下次登录可见，并可在设置中查看历史。</p>
+        <textarea id="announcementInput" maxlength="2000" rows="3"
+          placeholder="输入公告内容…"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;resize:vertical;margin-bottom:10px;"></textarea>
+        <div class="toolbar" style="margin-bottom:12px;">
+          <button id="publishAnnouncementBtn" type="button">发布公告</button>
+        </div>
+        <div id="announcementList" class="session-list" style="max-height:260px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="announcementStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+      </div>
+    </section>
+    <section class="admin-section" data-section="audit">
+      <button type="button" class="section-head" aria-expanded="false">
+        <span>
+          <span class="section-title">审计日志</span>
+          <span class="section-hint"> · 可按管理员 / 时间筛选</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="section-body">
+  <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">管理员操作日志</h2>
+          <button id="refreshAuditBtn" class="secondary" type="button">刷新</button>
+        </div>
+        <div class="audit-filters">
+          <input id="auditAdminFilter" type="text" maxlength="64" placeholder="管理员昵称（精确）" style="min-width:160px;" />
+          <input id="auditSinceFilter" type="date" title="起始日期" />
+          <input id="auditUntilFilter" type="date" title="截止日期" />
+          <button id="applyAuditFilterBtn" class="secondary" type="button">筛选</button>
+          <button id="clearAuditFilterBtn" class="secondary" type="button">清除</button>
+        </div>
+        <div id="auditList" class="session-list" style="max-height:220px;">
+          <div class="empty">加载中...</div>
+        </div>
+        <div id="auditStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+      </div>
+    </section>
+    <section class="admin-section open" data-section="sessions">
+      <button type="button" class="section-head" aria-expanded="true">
+        <span>
+          <span class="section-title">会话审阅</span>
+          <span class="section-hint"> · 会话列表与对话内容</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="section-body">
+  <div class="layout">
+        <div class="panel">
+          <h2>会话列表</h2>
+          <div class="toolbar" style="flex-wrap:wrap;">
+            <select id="userFilterSelect" style="min-width:180px;max-width:240px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--input-bg);color:var(--text);">
+              <option value="">全部用户</option>
+            </select>
+            <input id="userFilter" placeholder="输入昵称、用户ID或备注过滤" style="min-width:160px;" />
+            <button id="applyUserFilterBtn" class="secondary" type="button">按条件筛选</button>
+            <input id="adminSearchInput" placeholder="搜索全部消息关键词" />
+            <button id="adminSearchBtn" class="secondary" type="button">搜索</button>
+            <button id="refreshSessionsBtn" type="button">刷新</button>
+            <button id="clearFilterBtn" class="secondary" type="button">清除过滤</button>
+          </div>
+          <div id="sessionList" class="session-list">
+            <div class="empty">加载中...</div>
+          </div>
+          <div id="listStatus" class="status" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="panel">
+          <h2>对话内容</h2>
+          <div class="toolbar">
+            <button id="reloadHistoryBtn" class="secondary" type="button">刷新对话</button>
+            <button id="saveBtn" class="secondary" type="button">导出 JSON 文件</button>
+            <button id="exportMdBtn" class="secondary" type="button">导出 MD</button>
+            <button id="exportTxtBtn" class="secondary" type="button">导出 TXT</button>
+            <button id="copyBtn" class="secondary" type="button">复制 JSON</button>
+            <button id="deleteSessionBtn" class="danger-btn" type="button">删除此会话</button>
+          </div>
+          <div id="detailTitle" class="status">请选择左侧会话</div>
+          <div id="messages" class="messages">
+            <div class="empty">暂无内容</div>
+          </div>
+          <div id="annoPanel" class="anno-panel hidden">
+            <h2 style="margin-bottom:8px;">会话批注</h2>
+            <div id="sessionAnnoList" class="session-list" style="max-height:140px;margin-bottom:8px;"></div>
+            <textarea id="sessionAnnoInput" placeholder="对本会话添加批注（审计 / 修改备忘）"></textarea>
+            <div class="toolbar" style="margin-top:8px;">
+              <button id="addSessionAnnoBtn" type="button">添加会话批注</button>
+            </div>
+          </div>
+          <div id="error" class="error"></div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const TOKEN_KEY = "xz_token";
+    const USER_KEY = "xz_user";
+    const THEME_KEY = "xz_theme";
+    const LEGACY_TOKEN_KEY = "xz_admin_token";
+    const LEGACY_USER_KEY = "xz_admin_user";
+
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      const btn = document.getElementById("adminThemeBtn");
+      if (btn) btn.textContent = next === "dark" ? "浅色" : "深色";
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark");
+    }
+
+    // 与聊天页共用 xz_theme，登录前后均保持
+    (function initTheme() {
+      let t = "light";
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") t = saved;
+      } catch (_) {}
+      applyTheme(t);
+    })();
+
+    // 兼容旧管理台独立登录态：迁移到与聊天页共用的 key，便于互跳保登录
+    (function migrateAdminAuthKeys() {
+      try {
+        if (!localStorage.getItem(TOKEN_KEY) && localStorage.getItem(LEGACY_TOKEN_KEY)) {
+          localStorage.setItem(TOKEN_KEY, localStorage.getItem(LEGACY_TOKEN_KEY));
+        }
+        if (!localStorage.getItem(USER_KEY) && localStorage.getItem(LEGACY_USER_KEY)) {
+          localStorage.setItem(USER_KEY, localStorage.getItem(LEGACY_USER_KEY));
+        }
+        localStorage.removeItem(LEGACY_TOKEN_KEY);
+        localStorage.removeItem(LEGACY_USER_KEY);
+      } catch (_) { /* ignore */ }
+    })();
+
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminUsernameEl = document.getElementById("adminUsername");
+    const adminPasswordEl = document.getElementById("adminPassword");
+    const adminAuthError = document.getElementById("adminAuthError");
+    const adminWho = document.getElementById("adminWho");
+
+    const healthGridEl = document.getElementById("healthGrid");
+    const healthStatusEl = document.getElementById("healthStatus");
+    const usersListEl = document.getElementById("usersList");
+    const usersStatusEl = document.getElementById("usersStatus");
+    const resetListEl = document.getElementById("resetList");
+    const resetStatusEl = document.getElementById("resetStatus");
+    const onlineListEl = document.getElementById("onlineList");
+    const onlineStatusEl = document.getElementById("onlineStatus");
+    const feedbackSummaryEl = document.getElementById("feedbackSummary");
+    const feedbackListEl = document.getElementById("feedbackList");
+    const feedbackStatusEl = document.getElementById("feedbackStatus");
+    const sessionListEl = document.getElementById("sessionList");
+    const messagesEl = document.getElementById("messages");
+    const userFilterEl = document.getElementById("userFilter");
+    const userFilterSelectEl = document.getElementById("userFilterSelect");
+    let cachedAdminUsers = [];
+    const detailTitleEl = document.getElementById("detailTitle");
+    const listStatusEl = document.getElementById("listStatus");
+    const errorEl = document.getElementById("error");
+
+    let token = localStorage.getItem(TOKEN_KEY) || "";
+    let currentUser = null;
+    try { currentUser = JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch { currentUser = null; }
+    let currentSessionId = null;
+    let currentHistory = null;
+    let currentAnnotations = [];
+    let healthTimer = null;
+    let modTimer = null;
+    let pendingHighlightMessageId = null;
+    const ADMIN_DOC_TITLE = "AI镜像聊天助手 · 管理台";
+    const attention = {
+      invitePending: 0,
+      resetsPending: 0,
+      suggestionsUnread: 0,
+    };
+
+    function setPanelAttn(id, count, label) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.hidden = false;
+        el.textContent = label || String(count);
+      } else {
+        el.hidden = true;
+        el.textContent = "";
+      }
+    }
+
+    function openAdminSection(sectionKey, scrollToId) {
+      const section = document.querySelector(`.admin-section[data-section="${sectionKey}"]`);
+      if (!section) return;
+      section.classList.add("open");
+      const head = section.querySelector(":scope > .section-head");
+      if (head) head.setAttribute("aria-expanded", "true");
+      const target = scrollToId ? document.getElementById(scrollToId) : section;
+      if (target) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    }
+
+    function updateAttentionUI() {
+      const invite = attention.invitePending || 0;
+      const resets = attention.resetsPending || 0;
+      const suggestions = attention.suggestionsUnread || 0;
+      const usersTotal = invite + resets;
+      const feedbackTotal = suggestions;
+      const grand = usersTotal + feedbackTotal;
+
+      const usersAttn = document.querySelector('[data-attn-for="users"]');
+      if (usersAttn) {
+        if (usersTotal > 0) {
+          const parts = [];
+          if (invite) parts.push(`邀请${invite}`);
+          if (resets) parts.push(`重置${resets}`);
+          usersAttn.hidden = false;
+          usersAttn.innerHTML = `<span class="attn-pill">${parts.join(" · ")}</span>`;
+        } else {
+          usersAttn.hidden = true;
+          usersAttn.innerHTML = "";
+        }
+      }
+      const feedbackAttn = document.querySelector('[data-attn-for="feedback"]');
+      if (feedbackAttn) {
+        if (feedbackTotal > 0) {
+          feedbackAttn.hidden = false;
+          feedbackAttn.innerHTML = `<span class="attn-pill">未读反馈 ${feedbackTotal}</span>`;
+        } else {
+          feedbackAttn.hidden = true;
+          feedbackAttn.innerHTML = "";
+        }
+      }
+
+      document.querySelectorAll(".admin-section[data-section]").forEach((sec) => {
+        const key = sec.getAttribute("data-section");
+        const has =
+          (key === "users" && usersTotal > 0) ||
+          (key === "feedback" && feedbackTotal > 0);
+        sec.classList.toggle("has-attention", has);
+      });
+
+      setPanelAttn("inviteRequestPanelAttn", invite, invite ? `待处理 ${invite}` : "");
+      setPanelAttn("resetPanelAttn", resets, resets ? `待处理 ${resets}` : "");
+      setPanelAttn("suggestionPanelAttn", suggestions, suggestions ? `未读 ${suggestions}` : "");
+
+      const bar = document.getElementById("attentionBar");
+      const chips = document.getElementById("attentionBarChips");
+      if (bar && chips) {
+        if (grand > 0) {
+          bar.classList.add("visible");
+          const bits = [];
+          if (invite) {
+            bits.push(
+              `<button type="button" class="attn-chip" data-jump-section="users" data-jump-target="inviteRequestPanel">邀请申请 ${invite}</button>`
+            );
+          }
+          if (resets) {
+            bits.push(
+              `<button type="button" class="attn-chip" data-jump-section="users" data-jump-target="resetList">密码重置 ${resets}</button>`
+            );
+          }
+          if (suggestions) {
+            bits.push(
+              `<button type="button" class="attn-chip" data-jump-section="feedback" data-jump-target="suggestionList">用户反馈 ${suggestions}</button>`
+            );
+          }
+          chips.innerHTML = bits.join("");
+          chips.querySelectorAll("[data-jump-section]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              openAdminSection(
+                btn.getAttribute("data-jump-section") || "",
+                btn.getAttribute("data-jump-target") || ""
+              );
+            });
+          });
+        } else {
+          bar.classList.remove("visible");
+          chips.innerHTML = "";
+        }
+      }
+
+      document.title = grand > 0 ? `(${grand}) ${ADMIN_DOC_TITLE}` : ADMIN_DOC_TITLE;
+    }
+
+    /** 统一成可读的 24 小时制；兼容旧 ISO（带 T）字符串 */
+    function fmtTime(value) {
+      if (value == null || value === "") return "";
+      if (value instanceof Date) {
+        const d = value;
+        if (Number.isNaN(d.getTime())) return "";
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      }
+      const s = String(value).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) return s.slice(0, 19);
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) return fmtTime(d);
+      return s.replace("T", " ").replace(/\.\d+/, "").replace(/Z$/, "").replace(/[+-]\d{2}:\d{2}$/, "").slice(0, 19);
+    }
+
+    function authHeaders(json = true) {
+      const headers = {};
+      if (json) headers["Content-Type"] = "application/json";
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      return headers;
+    }
+
+    const SERVICE_DOWN_MSG =
+      "AI镜像聊天助手已停止运行。请刷新页面，或等待管理员重新启动服务。";
+
+    function looksLikeServiceDownHtml(text, contentType) {
+      if (!text) return false;
+      const head = text.slice(0, 8000);
+      if (
+        head.includes("AI镜像聊天助手暂时不在线") ||
+        head.includes("AI镜像聊天助手 · 未运行") ||
+        head.includes("没开电脑")
+      ) {
+        return true;
+      }
+      const ct = (contentType || "").toLowerCase();
+      const trimmed = head.trimStart();
+      if (
+        ct.includes("text/html") ||
+        trimmed.startsWith("<!DOCTYPE") ||
+        trimmed.startsWith("<html") ||
+        head.includes("<html")
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function formatApiDetail(detail) {
+      if (detail == null || detail === "") return "请求失败";
+      if (typeof detail === "string") return detail;
+      if (Array.isArray(detail)) {
+        const fieldNames = {
+          password: "密码",
+          username: "昵称",
+          current_password: "当前密码",
+          new_password: "新密码",
+          content: "内容",
+          message: "消息",
+        };
+        const parts = detail.map((item) => {
+          if (!item || typeof item !== "object") return item ? String(item) : "";
+          const loc = Array.isArray(item.loc)
+            ? item.loc.filter((x) => x !== "body" && x !== "query" && x !== "path")
+            : [];
+          const fieldKey = loc.length ? String(loc[loc.length - 1]) : "";
+          const field = fieldNames[fieldKey] || fieldKey;
+          const type = item.type || "";
+          const ctx = item.ctx || {};
+          if (type === "string_too_short") {
+            const n = ctx.min_length;
+            if (fieldKey === "password") return n ? `密码至少需要 ${n} 个字符` : "密码太短";
+            return field ? (n ? `${field}至少需要 ${n} 个字符` : `${field}太短`) : "内容太短";
+          }
+          if (type === "string_too_long") {
+            const n = ctx.max_length;
+            return field ? (n ? `${field}最多 ${n} 个字符` : `${field}过长`) : "内容过长";
+          }
+          if (type === "missing") return field ? `请填写${field}` : "请填写必填项";
+          const msg = String(item.msg || "").trim();
+          return msg && field ? `${field}：${msg}` : (msg || "");
+        }).filter(Boolean);
+        return parts.join("；") || "填写有误，请检查后重试";
+      }
+      try { return JSON.stringify(detail); } catch (_) { return "请求失败"; }
+    }
+
+    function safeUiError(msg) {
+      const s = String(msg == null ? "" : msg);
+      if (!s) return "";
+      if (
+        s.includes("<!DOCTYPE") ||
+        s.includes("<html") ||
+        s.includes("<style") ||
+        s.includes("AI镜像聊天助手暂时不在线") ||
+        s.includes("AI镜像聊天助手 · 未运行")
+      ) {
+        return SERVICE_DOWN_MSG;
+      }
+      return s.length > 240 ? `${s.slice(0, 240)}…` : s;
+    }
+
+    function showOfflineDocument(html) {
+      if (window.__xzOfflineHandled) return;
+      window.__xzOfflineHandled = true;
+      const page =
+        html && looksLikeServiceDownHtml(html, "text/html")
+          ? html
+          : `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>AI镜像聊天助手 · 未运行</title></head><body style="font-family:sans-serif;padding:2rem;"><h1>AI镜像聊天助手暂时不在线</h1><p>${SERVICE_DOWN_MSG}</p></body></html>`;
+      try {
+        document.open();
+        document.write(page);
+        document.close();
+      } catch (_) {
+        try {
+          location.replace(`/?_offline=${Date.now()}`);
+        } catch (__) { /* ignore */ }
+      }
+    }
+
+    async function api(path, options = {}) {
+      const method = (options.method || "GET").toUpperCase();
+      const needJson = !(options.body instanceof FormData) && method !== "GET" && method !== "HEAD";
+      let resp;
+      try {
+        resp = await fetch(path, {
+          ...options,
+          cache: "no-store",
+          headers: { ...authHeaders(needJson), ...(options.headers || {}) },
+        });
+      } catch (_) {
+        const err = new Error(SERVICE_DOWN_MSG);
+        err.status = 0;
+        err.offline = true;
+        throw err;
+      }
+      const text = await resp.text();
+      const ct = resp.headers.get("content-type") || "";
+      if (looksLikeServiceDownHtml(text, ct)) {
+        showOfflineDocument(text);
+        const err = new Error(SERVICE_DOWN_MSG);
+        err.status = resp.status;
+        err.offline = true;
+        throw err;
+      }
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {
+        const short = (text || "").trim().slice(0, 120);
+        data = { detail: short && !short.startsWith("<") ? short : `HTTP ${resp.status}` };
+      }
+      if (!resp.ok) {
+        let detail = (data && data.detail) || `HTTP ${resp.status}`;
+        if (typeof detail === "string" && (detail.includes("<!DOCTYPE") || detail.includes("<html"))) {
+          detail = SERVICE_DOWN_MSG;
+          showOfflineDocument(text);
+        }
+        const err = new Error(formatApiDetail(detail));
+        err.status = resp.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function saveAuth(payload) {
+      token = payload.token;
+      currentUser = payload.user;
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+    }
+
+    function clearAuth() {
+      token = "";
+      currentUser = null;
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    }
+
+    function showAuth(msg) {
+      authView.classList.remove("hidden");
+      appView.classList.add("hidden");
+      if (healthTimer) {
+        clearInterval(healthTimer);
+        healthTimer = null;
+      }
+      if (modTimer) {
+        clearInterval(modTimer);
+        modTimer = null;
+      }
+      attention.invitePending = 0;
+      attention.resetsPending = 0;
+      attention.suggestionsUnread = 0;
+      updateAttentionUI();
+      adminAuthError.textContent = safeUiError(msg);
+    }
+
+    function showApp() {
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      adminWho.textContent = currentUser
+        ? `管理员：${currentUser.username}`
+        : "管理员";
+      adminAuthError.textContent = "";
+      const gotoChat = document.getElementById("gotoChatBtn");
+      if (gotoChat) {
+        gotoChat.classList.toggle("hidden", !(currentUser && currentUser.is_admin));
+      }
+    }
+
+    function toneFor(key, value) {
+      const v = String(value || "").toLowerCase();
+      if (key === "status") {
+        if (v === "ok") return "ok";
+        if (v === "degraded") return "warn";
+        return "bad";
+      }
+      if (key === "db" || key === "persona_loaded") {
+        if (v === "ok" || v === "true") return "ok";
+        return "bad";
+      }
+      if (key === "llm") {
+        if (v === "configured") return "ok";
+        return "bad";
+      }
+      return "";
+    }
+
+    function renderHealth(data) {
+      const items = [
+        ["status", "整体状态", data.status],
+        ["db", "数据库", data.db],
+        ["llm", "大模型", data.llm],
+        ["llm_model", "模型", data.llm_model || "-"],
+        ["persona_loaded", "人格侧写", data.persona_loaded ? "已加载" : "未加载"],
+        ["version", "版本", data.version || "-"],
+        ["env", "环境", data.env || "-"],
+        ["thinking", "Thinking", data.llm_thinking_enabled ? "开启" : "关闭"],
+      ];
+      healthGridEl.innerHTML = items.map(([key, label, value]) => {
+        const tone = toneFor(key === "thinking" ? "" : key, key === "persona_loaded" ? data.persona_loaded : value);
+        return `
+          <div class="health-item ${tone}">
+            <div class="label">${label}</div>
+            <div class="value">${String(value)}</div>
+          </div>
+        `;
+      }).join("");
+      healthStatusEl.textContent = `更新于 ${fmtTime(new Date())} · ${data.persona_file || ""}`;
+    }
+
+    async function loadHealth() {
+      try {
+        const data = await api("/health");
+        renderHealth(data);
+      } catch (err) {
+        healthGridEl.innerHTML = `<div class="empty">健康检查失败</div>`;
+        healthStatusEl.textContent =
+          (err.message || String(err)) +
+          " · 若看到 502，通常是本机后端没在跑：重新双击「一键启动.bat」。";
+      }
+    }
+
+    async function loadFeedbackStats() {
+      feedbackStatusEl.textContent = "加载评价统计...";
+      try {
+        const data = await api("/api/sessions/feedback/stats?limit=50");
+        feedbackSummaryEl.innerHTML = [
+          ["up", "点赞", data.up_count],
+          ["down", "点踩", data.down_count],
+          ["total", "合计", data.total],
+        ].map(([key, label, value]) => `
+          <div class="health-item ${key === "up" ? "ok" : key === "down" ? "bad" : ""}">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+          </div>
+        `).join("");
+        const items = data.items || [];
+        if (!items.length) {
+          feedbackListEl.innerHTML = `<div class="empty">暂无点赞/点踩</div>`;
+          feedbackStatusEl.textContent = "0 条评价";
+          return;
+        }
+        feedbackListEl.innerHTML = items.map((it) => `
+          <div class="session-item clickable"
+               data-jump-session="${(it.session_id || "").replace(/"/g, "&quot;")}"
+               data-jump-message="${(it.message_id || "").replace(/"/g, "&quot;")}">
+            <div class="uid">${it.rating === "up" ? "👍 点赞" : "👎 点踩"} · ${(it.user_id || "-").replace(/</g, "&lt;")}</div>
+            <div class="meta">
+              ${(it.content_preview || "").replace(/</g, "&lt;")}<br/>
+              ${fmtTime(it.updated_at) || ""} · 点击定位到对话
+            </div>
+          </div>
+        `).join("");
+        feedbackListEl.querySelectorAll("[data-jump-session]").forEach((node) => {
+          node.addEventListener("click", () => {
+            const sid = node.getAttribute("data-jump-session") || "";
+            const mid = node.getAttribute("data-jump-message") || "";
+            if (!sid) return;
+            userFilterEl.value = "";
+            loadHistory(sid, mid);
+            document.getElementById("messages")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+        feedbackStatusEl.textContent = `最近 ${items.length} 条（赞 ${data.up_count} / 踩 ${data.down_count}）· 点击可跳转`;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          showAuth(err.message || "请重新登录管理台");
+          return;
+        }
+        feedbackSummaryEl.innerHTML = `<div class="empty">加载失败</div>`;
+        feedbackListEl.innerHTML = "";
+        feedbackStatusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadUsers() {
+      usersStatusEl.textContent = "加载用户汇总...";
+      try {
+        const data = await api("/api/sessions/users");
+        const users = data.users || [];
+        if (!users.length) {
+          usersListEl.innerHTML = `<div class="empty">暂无注册用户</div>`;
+          usersStatusEl.textContent = "0 位用户";
+          cachedAdminUsers = [];
+          refreshUserFilterSelect();
+          refreshAchievementUserSelect();
+          return;
+        }
+        usersListEl.innerHTML = users.map((u) => {
+          const name = (u.username || "-").replace(/</g, "&lt;");
+          const nameAttr = (u.username || "").replace(/"/g, "&quot;");
+          const pid = (u.public_id || "").trim();
+          const pidHtml = pid
+            ? `<br/><span style="color:var(--muted);">用户ID：${esc(pid)}</span>`
+            : `<br/><span style="color:var(--muted);">用户ID：未发放</span>`;
+          const renameBadge = u.username_needs_change
+            ? `<span class="badge cooldown">须改昵称</span>`
+            : "";
+          const remark = (u.admin_remark || "").trim();
+          const remarkHtml = remark
+            ? `<br/><span style="color:var(--muted);">备注（随ID）：${esc(remark)}</span>`
+            : "";
+          const blockReason = u.login_block_reason || "";
+          const blockBadge = u.login_blocked_until
+            ? (blockReason === "detention"
+              ? `<span class="badge detention">禁闭中</span>`
+              : blockReason === "glitch"
+              ? `<span class="badge cooldown">崩坏冷却</span>`
+              : `<span class="badge cooldown">强制下线中</span>`)
+            : "";
+          const inviteBadge = u.is_admin
+            ? ""
+            : (u.invite_verified
+              ? `<span class="badge formal">正式</span>`
+              : `<span class="badge informal">非正式</span>`);
+          const rateBadge = (!u.is_admin && u.hourly_rate_limited)
+            ? `<span class="badge cooldown">小时限额</span>`
+            : "";
+          const badges = [
+            u.is_online ? `<span class="badge online">在线</span>` : "",
+            u.is_banned ? `<span class="badge banned">已封禁</span>` : "",
+            u.content_flagged ? `<span class="badge banned">内容安全标注</span>` : "",
+            blockBadge,
+            inviteBadge,
+            rateBadge,
+            renameBadge,
+            u.is_admin ? `<span class="badge admin">管理员</span>` : "",
+          ].join("");
+          const coolHint = u.login_blocked_until
+            ? `<br/>${blockReason === "detention" ? "禁闭" : "冷却"}至：${fmtTime(u.login_blocked_until)}`
+            : "";
+          const flagHint = u.content_flagged
+            ? `<br/><span style="color:#b91c1c;">违禁累计 ${esc(u.content_strike_count || 0)} 次（已标注）</span>`
+            : "";
+          const clearFlagBtn = u.content_flagged
+            ? `<button type="button" class="ok" data-clear-flag="${nameAttr}">清除安全标注</button>`
+            : "";
+          const actions = u.is_admin
+            ? `
+              <div class="mod-actions">
+                <button type="button" class="secondary" data-remark="${nameAttr}">备注</button>
+                ${clearFlagBtn}
+              </div>
+            `
+            : `
+              <div class="mod-actions">
+                <button type="button" class="secondary" data-remark="${nameAttr}">备注</button>
+                <button type="button" class="secondary" data-notice="${nameAttr}">留言</button>
+                <button type="button" class="warn" data-kick="${nameAttr}">强制下线</button>
+                <button type="button" class="warn" data-detention="${nameAttr}">关禁闭</button>
+                ${
+                  u.login_blocked_until
+                    ? `<button type="button" class="ok" data-clear-cool="${nameAttr}">解除冷却</button>`
+                    : ""
+                }
+                ${clearFlagBtn}
+                ${
+                  u.is_banned
+                    ? `<button type="button" class="ok" data-unban="${nameAttr}">解封</button>`
+                    : `<button type="button" class="danger" data-ban="${nameAttr}">封禁</button>`
+                }
+                ${
+                  u.hourly_rate_limited
+                    ? `<button type="button" class="ok" data-rate-off="${nameAttr}">解除限额</button>`
+                    : `<button type="button" class="warn" data-rate-on="${nameAttr}">开启限额</button>`
+                }
+                <button type="button" class="danger" data-del-user="${nameAttr}">删除用户</button>
+              </div>
+            `;
+          return `
+          <div class="session-item" data-user="${nameAttr}">
+            <div class="uid">${name}${badges}</div>
+            <div class="meta">
+              ${u.session_count} 个会话 · ${u.message_count} 条消息${pidHtml}<br/>
+              最近：${fmtTime(u.last_active_at) || "-"}${coolHint}${flagHint}${remarkHtml}
+            </div>
+            ${actions}
+          </div>`;
+        }).join("");
+
+        cachedAdminUsers = users.slice();
+        refreshUserFilterSelect();
+        refreshAchievementSelects();
+
+        usersListEl.querySelectorAll(".session-item").forEach((node) => {
+          node.addEventListener("click", (ev) => {
+            if (ev.target.closest("button")) return;
+            const name = node.dataset.user || "";
+            userFilterEl.value = name;
+            if (userFilterSelectEl) userFilterSelectEl.value = name;
+            loadSessions();
+          });
+        });
+
+        const modAction = async (path, confirmMsg) => {
+          if (confirmMsg && !confirm(confirmMsg)) return;
+          try {
+            const data = await api(path, { method: "POST", body: "{}" });
+            usersStatusEl.textContent = data.message
+              ? `${data.username}：${data.message}`
+              : `已处理 ${data.username || ""}`;
+            await loadUsers();
+            await loadOnline();
+          } catch (err) {
+            errorEl.textContent = err.message || String(err);
+          }
+        };
+
+        usersListEl.querySelectorAll("[data-remark]").forEach((btn) => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-remark") || "";
+            if (!name) return;
+            const current = (cachedAdminUsers.find((x) => x.username === name) || {}).admin_remark || "";
+            const u = cachedAdminUsers.find((x) => x.username === name) || {};
+            const idHint = u.public_id ? `ID ${u.public_id}` : name;
+            const next = prompt(
+              `为「${idHint}」设置管理台备注（跟随用户ID，改昵称后仍保留；仅你可见，可留空清空）：`,
+              current
+            );
+            if (next == null) return;
+            try {
+              const data = await api(`/api/admin/users/${encodeURIComponent(name)}/remark`, {
+                method: "PATCH",
+                body: JSON.stringify({ remark: next.trim() || null }),
+              });
+              usersStatusEl.textContent = `${data.username}：${data.message || "备注已更新"}`;
+              await loadUsers();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+
+        usersListEl.querySelectorAll("[data-clear-flag]").forEach((btn) => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-clear-flag") || "";
+            if (!name || !confirm(`确认清除「${name}」的内容安全标注？`)) return;
+            try {
+              const data = await api(`/api/admin/users/${encodeURIComponent(name)}/clear-content-flag`, {
+                method: "POST",
+              });
+              usersStatusEl.textContent = `${data.username}：${data.message || "已清除"}`;
+              await loadUsers();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+
+        usersListEl.querySelectorAll("[data-kick]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-kick") || "";
+            modAction(
+              `/api/admin/users/${encodeURIComponent(name)}/force-offline`,
+              `确认强制下线「${name}」？\n对方将被踢出，并 5 分钟内无法登录。`
+            );
+          });
+        });
+        usersListEl.querySelectorAll("[data-detention]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-detention") || "";
+            modAction(
+              `/api/admin/users/${encodeURIComponent(name)}/detention`,
+              `确认关禁闭「${name}」？\n对方将收到禁闭弹窗，并 15 分钟内无法登录。`
+            );
+          });
+        });
+        usersListEl.querySelectorAll("[data-notice]").forEach((btn) => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-notice") || "";
+            if (!name) return;
+            const content = prompt(`给「${name}」留言（在线会立即弹窗，离线则下次登录可见）：`);
+            if (content == null) return;
+            const text = content.trim();
+            if (!text) {
+              errorEl.textContent = "留言不能为空";
+              return;
+            }
+            try {
+              await api(`/api/admin/users/${encodeURIComponent(name)}/notices`, {
+                method: "POST",
+                body: JSON.stringify({ content: text }),
+              });
+              usersStatusEl.textContent = `已向「${name}」发送留言`;
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        usersListEl.querySelectorAll("[data-clear-cool]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-clear-cool") || "";
+            modAction(`/api/admin/users/${encodeURIComponent(name)}/clear-cooldown`);
+          });
+        });
+        usersListEl.querySelectorAll("[data-ban]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-ban") || "";
+            modAction(
+              `/api/admin/users/${encodeURIComponent(name)}/ban`,
+              `确认封禁「${name}」？未解封前无法登录。`
+            );
+          });
+        });
+        usersListEl.querySelectorAll("[data-unban]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-unban") || "";
+            modAction(`/api/admin/users/${encodeURIComponent(name)}/unban`);
+          });
+        });
+        usersListEl.querySelectorAll("[data-rate-on]").forEach((btn) => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-rate-on") || "";
+            if (!name || !confirm(`对「${name}」开启每小时 60 条发言限额？`)) return;
+            try {
+              const data = await api(
+                `/api/admin/users/${encodeURIComponent(name)}/hourly-rate-limit?enabled=true`,
+                { method: "POST", body: "{}" }
+              );
+              usersStatusEl.textContent = data.message
+                ? `${data.username}：${data.message}`
+                : `已开启限额 ${name}`;
+              await loadUsers();
+              await loadAudit();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        usersListEl.querySelectorAll("[data-rate-off]").forEach((btn) => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-rate-off") || "";
+            if (!name || !confirm(`解除「${name}」的发言限额？`)) return;
+            try {
+              const data = await api(
+                `/api/admin/users/${encodeURIComponent(name)}/hourly-rate-limit?enabled=false`,
+                { method: "POST", body: "{}" }
+              );
+              usersStatusEl.textContent = data.message
+                ? `${data.username}：${data.message}`
+                : `已解除限额 ${name}`;
+              await loadUsers();
+              await loadAudit();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        usersListEl.querySelectorAll("[data-del-user]").forEach((btn) => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const name = btn.getAttribute("data-del-user") || "";
+            if (!name) return;
+            const ok = confirm(
+              `确认删除用户「${name}」？\n将同时删除该用户的账号、全部会话与消息，且不可恢复。`
+            );
+            if (!ok) return;
+            try {
+              const data = await api(
+                `/api/sessions/users/${encodeURIComponent(name)}`,
+                { method: "DELETE" }
+              );
+              usersStatusEl.textContent =
+                `已删除「${name}」：会话 ${data.session_count} · 消息 ${data.message_count}`;
+              if (userFilterEl.value.trim() === name) userFilterEl.value = "";
+              if (currentHistory && (currentHistory.user_id === name || currentHistory.username === name)) {
+                currentSessionId = null;
+                currentHistory = null;
+                messagesEl.innerHTML = `<div class="empty">暂无内容</div>`;
+                detailTitleEl.textContent = "请选择左侧会话";
+              }
+              await loadUsers();
+              await loadOnline();
+              await loadSessions();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+
+        const onlineCount = users.filter((u) => u.is_online).length;
+        const bannedCount = users.filter((u) => u.is_banned).length;
+        usersStatusEl.textContent =
+          `共 ${users.length} 位 · 在线 ${onlineCount} · 封禁 ${bannedCount}（点击用户可筛选会话）`;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          showAuth(err.message || "请重新登录管理台");
+          return;
+        }
+        usersListEl.innerHTML = `<div class="empty">加载失败</div>`;
+        usersStatusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadPasswordResets() {
+      resetStatusEl.textContent = "加载重置请求...";
+      try {
+        const data = await api("/api/admin/password-resets?status=pending");
+        const items = data.items || [];
+        attention.resetsPending = items.length;
+        updateAttentionUI();
+        if (!items.length) {
+          resetListEl.innerHTML = `<div class="empty">暂无待处理请求</div>`;
+          resetStatusEl.textContent = "0 条待处理";
+          return;
+        }
+        resetListEl.innerHTML = items.map((it) => `
+          <div class="session-item">
+            <div class="uid">${(it.username || "-").replace(/</g, "&lt;")}</div>
+            <div class="meta">申请时间：${fmtTime(it.created_at) || "-"}</div>
+            <div class="mod-actions">
+              <button type="button" class="ok" data-approve="${it.id}">重置为 123456</button>
+              <button type="button" class="danger" data-reject="${it.id}">拒绝</button>
+            </div>
+          </div>
+        `).join("");
+        resetListEl.querySelectorAll("[data-approve]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-approve");
+            if (!confirm("确认将该用户密码重置为 123456？")) return;
+            try {
+              const data = await api(`/api/admin/password-resets/${encodeURIComponent(id)}/approve`, {
+                method: "POST",
+                body: "{}",
+              });
+              resetStatusEl.textContent =
+                `已重置「${data.username}」密码为 ${data.new_password || "123456"}`;
+              await loadPasswordResets();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        resetListEl.querySelectorAll("[data-reject]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-reject");
+            try {
+              await api(`/api/admin/password-resets/${encodeURIComponent(id)}/reject`, {
+                method: "POST",
+                body: "{}",
+              });
+              resetStatusEl.textContent = "已拒绝该请求";
+              await loadPasswordResets();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        resetStatusEl.textContent = `待处理 ${items.length} 条`;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          showAuth(err.message || "请重新登录管理台");
+          return;
+        }
+        resetListEl.innerHTML = `<div class="empty">加载失败</div>`;
+        resetStatusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadOnline() {
+      onlineStatusEl.textContent = "加载在线用户...";
+      try {
+        const data = await api("/api/admin/online-users");
+        const users = data.users || [];
+        if (!users.length) {
+          onlineListEl.innerHTML = `<div class="empty">当前无人在线</div>`;
+          onlineStatusEl.textContent = "0 人在线（约 2 分钟内心跳视为在线）";
+          return;
+        }
+        onlineListEl.innerHTML = users.map((u) => `
+          <div class="session-item" data-user="${(u.username || "").replace(/"/g, "&quot;")}">
+            <div class="uid">
+              ${(u.username || "-").replace(/</g, "&lt;")}
+              ${u.is_admin ? `<span class="badge admin">管理员</span>` : `<span class="badge online">在线</span>`}
+            </div>
+            <div class="meta">最近心跳：${fmtTime(u.last_seen_at) || "-"}</div>
+          </div>
+        `).join("");
+        onlineListEl.querySelectorAll(".session-item").forEach((node) => {
+          node.addEventListener("click", () => {
+            userFilterEl.value = node.dataset.user || "";
+            loadSessions();
+          });
+        });
+        onlineStatusEl.textContent = `在线 ${users.length} 人`;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          showAuth(err.message || "请重新登录管理台");
+          return;
+        }
+        onlineListEl.innerHTML = `<div class="empty">加载失败</div>`;
+        onlineStatusEl.textContent = err.message || String(err);
+      }
+    }
+
+    function refreshUserFilterSelect() {
+      if (!userFilterSelectEl) return;
+      const prev = userFilterSelectEl.value;
+      const opts = [`<option value="">全部用户</option>`];
+      for (const u of cachedAdminUsers) {
+        const name = u.username || "";
+        if (!name) continue;
+        const remark = (u.admin_remark || "").trim();
+        const pid = (u.public_id || "").trim();
+        let label = name;
+        if (pid) label = `${name} · ${pid}`;
+        if (remark) label = `${label}（${remark}）`;
+        opts.push(`<option value="${esc(name)}">${esc(label)}</option>`);
+      }
+      userFilterSelectEl.innerHTML = opts.join("");
+      if (prev && [...userFilterSelectEl.options].some((o) => o.value === prev)) {
+        userFilterSelectEl.value = prev;
+      }
+    }
+
+    async function loadSessions() {
+      errorEl.textContent = "";
+      const selected = (userFilterSelectEl && userFilterSelectEl.value) || "";
+      const typed = userFilterEl.value.trim();
+      let url = "/api/sessions";
+      let statusHint = "";
+      if (selected) {
+        url = `/api/sessions?user_id=${encodeURIComponent(selected)}`;
+        statusHint = `用户「${selected}」`;
+      } else if (typed) {
+        url = `/api/sessions?user_q=${encodeURIComponent(typed)}`;
+        statusHint = `条件「${typed}」`;
+      }
+      listStatusEl.textContent = "加载会话列表...";
+      try {
+        const data = await api(url);
+        const sessions = data.sessions || [];
+        if (!sessions.length) {
+          sessionListEl.innerHTML = `<div class="empty">暂无会话</div>`;
+          listStatusEl.textContent = statusHint ? `${statusHint}：0 条会话` : "0 条会话";
+          return;
+        }
+        sessionListEl.innerHTML = sessions.map((s) => {
+          const uname = s.username || s.user_id || "anonymous";
+          const remark = (cachedAdminUsers.find((u) => u.username === uname) || {}).admin_remark;
+          const remarkBit = remark ? ` · 备注:${esc(remark)}` : "";
+          return `
+          <div class="session-item${s.session_id === currentSessionId ? " active" : ""}"
+               data-id="${s.session_id}">
+            <div class="uid">${esc(uname)}${remarkBit} · ${esc(s.title || "对话")}</div>
+            <div class="meta">
+              ${s.message_count} 条消息<br/>
+              最近：${fmtTime(s.last_message_at) || "-"}<br/>
+              <code>${s.session_id}</code>
+            </div>
+          </div>`;
+        }).join("");
+        sessionListEl.querySelectorAll(".session-item").forEach((node) => {
+          node.addEventListener("click", () => loadHistory(node.dataset.id));
+        });
+        listStatusEl.textContent = statusHint
+          ? `${statusHint}共 ${sessions.length} 条会话`
+          : `共 ${sessions.length} 条会话`;
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          showAuth(err.message || "请重新登录管理台");
+          return;
+        }
+        sessionListEl.innerHTML = `<div class="empty">加载失败</div>`;
+        errorEl.textContent = err.message || String(err);
+        listStatusEl.textContent = "失败";
+      }
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function annotationsForMessage(messageId) {
+      return (currentAnnotations || []).filter((a) => a.message_id === messageId);
+    }
+
+    function sessionLevelAnnotations() {
+      return (currentAnnotations || []).filter((a) => !a.message_id);
+    }
+
+    function renderSessionAnnoList() {
+      const listEl = document.getElementById("sessionAnnoList");
+      const panel = document.getElementById("annoPanel");
+      if (!currentSessionId) {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+      const items = sessionLevelAnnotations();
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty">暂无会话级批注</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map((a) => `
+        <div class="session-item">
+          <div class="meta">${esc(a.content)}</div>
+          <div class="meta">${esc(a.admin_username)} · ${esc(fmtTime(a.updated_at))}</div>
+          <div class="mod-actions">
+            <button type="button" class="secondary" data-edit-anno="${esc(a.id)}">编辑</button>
+            <button type="button" class="danger" data-del-anno="${esc(a.id)}">删除</button>
+          </div>
+        </div>
+      `).join("");
+      bindAnnoActions(listEl);
+    }
+
+    function bindAnnoActions(root) {
+      root.querySelectorAll("[data-edit-anno]").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          const id = btn.getAttribute("data-edit-anno");
+          const row = currentAnnotations.find((a) => a.id === id);
+          const next = prompt("修改批注：", row ? row.content : "");
+          if (next == null) return;
+          try {
+            await api(`/api/admin/annotations/${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ content: next.trim() }),
+            });
+            await refreshAnnotations();
+            await loadHistory(currentSessionId, pendingHighlightMessageId);
+          } catch (err) {
+            errorEl.textContent = err.message || String(err);
+          }
+        });
+      });
+      root.querySelectorAll("[data-del-anno]").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          const id = btn.getAttribute("data-del-anno");
+          if (!confirm("删除这条批注？")) return;
+          try {
+            await api(`/api/admin/annotations/${encodeURIComponent(id)}`, { method: "DELETE" });
+            await refreshAnnotations();
+            await loadHistory(currentSessionId, pendingHighlightMessageId);
+          } catch (err) {
+            errorEl.textContent = err.message || String(err);
+          }
+        });
+      });
+    }
+
+    async function refreshAnnotations() {
+      if (!currentSessionId) {
+        currentAnnotations = [];
+        return;
+      }
+      const data = await api(`/api/admin/sessions/${encodeURIComponent(currentSessionId)}/annotations`);
+      currentAnnotations = data.items || [];
+      renderSessionAnnoList();
+    }
+
+    async function loadHistory(sessionId, highlightMessageId = null) {
+      currentSessionId = sessionId;
+      pendingHighlightMessageId = highlightMessageId;
+      errorEl.textContent = "";
+      detailTitleEl.textContent = `会话 ${sessionId}`;
+      messagesEl.innerHTML = `<div class="empty">加载中...</div>`;
+      [...sessionListEl.querySelectorAll(".session-item")].forEach((node) => {
+        node.classList.toggle("active", node.dataset.id === sessionId);
+      });
+      try {
+        const data = await api(`/api/sessions/${encodeURIComponent(sessionId)}/history`);
+        currentHistory = data;
+        await refreshAnnotations();
+        const messages = data.messages || [];
+        if (!messages.length) {
+          messagesEl.innerHTML = `<div class="empty">该会话无消息</div>`;
+          return;
+        }
+        messagesEl.innerHTML = messages.map((m) => {
+          const mid = m.message_id || "";
+          const annos = annotationsForMessage(mid);
+          const annoHtml = annos.length
+            ? `<div class="anno-list">${annos.map((a) => `
+                <div class="anno-item">
+                  <div>${esc(a.content)}</div>
+                  <div class="msg-meta">${esc(a.admin_username)} · ${esc(fmtTime(a.updated_at))}</div>
+                  <div class="mod-actions">
+                    <button type="button" class="secondary" data-edit-anno="${esc(a.id)}">编辑</button>
+                    <button type="button" class="danger" data-del-anno="${esc(a.id)}">删除</button>
+                  </div>
+                </div>`).join("")}</div>`
+            : "";
+          const raw = String(m.content || "");
+          const bubbles = (m.role === "assistant" && raw.includes("\n"))
+            ? raw.split("\n").map((s) => s.trim()).filter(Boolean)
+            : [raw];
+          const bodyHtml = bubbles.map((b, i) =>
+            `<div class="msg-bubble${i ? " follow" : ""}">${esc(b)}</div>`
+          ).join("");
+          return `
+          <div class="message ${m.role}" data-message-id="${esc(mid)}">
+            ${bodyHtml}
+            <div class="msg-meta">${esc(m.role)} · ${esc(fmtTime(m.created_at))}${m.source ? ` · source=${esc(m.source)}` : ""}${mid ? ` · id=${esc(mid.slice(0, 8))}` : ""}</div>
+            ${annoHtml}
+            <div class="mod-actions">
+              <button type="button" class="secondary" data-anno-msg="${esc(mid)}">批注此条</button>
+            </div>
+          </div>`;
+        }).join("");
+
+        messagesEl.querySelectorAll("[data-anno-msg]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const mid = btn.getAttribute("data-anno-msg") || "";
+            const content = prompt("批注这条消息：");
+            if (content == null) return;
+            try {
+              await api(`/api/admin/sessions/${encodeURIComponent(currentSessionId)}/annotations`, {
+                method: "POST",
+                body: JSON.stringify({ content: content.trim(), message_id: mid || null }),
+              });
+              await loadHistory(currentSessionId, mid);
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        bindAnnoActions(messagesEl);
+
+        const scrollTarget = () => {
+          if (highlightMessageId) {
+            const node = messagesEl.querySelector(`[data-message-id="${CSS.escape(highlightMessageId)}"]`);
+            if (node) {
+              node.classList.add("highlight");
+              node.scrollIntoView({ block: "center", behavior: "smooth" });
+              return;
+            }
+          }
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+          const last = messagesEl.lastElementChild;
+          if (last) last.scrollIntoView({ block: "end", behavior: "auto" });
+        };
+        requestAnimationFrame(() => {
+          scrollTarget();
+          requestAnimationFrame(scrollTarget);
+        });
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          showAuth(err.message || "请重新登录管理台");
+          return;
+        }
+        messagesEl.innerHTML = `<div class="empty">加载失败</div>`;
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function saveCurrent() {
+      if (!currentSessionId) {
+        errorEl.textContent = "请先选择会话";
+        return;
+      }
+      try {
+        const data = await api(
+          `/api/sessions/${encodeURIComponent(currentSessionId)}/save-history`,
+          { method: "POST" }
+        );
+        detailTitleEl.textContent =
+          `已导出 ${data.relative_path}（${data.message_count} 条消息` +
+          (data.annotation_count != null ? ` · ${data.annotation_count} 条批注` : "") +
+          `）`;
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function downloadExport(fmt) {
+      if (!currentSessionId) {
+        errorEl.textContent = "请先选择会话";
+        return;
+      }
+      try {
+        const data = await api(
+          `/api/sessions/${encodeURIComponent(currentSessionId)}/export?format=${encodeURIComponent(fmt)}`
+        );
+        const blob = new Blob([data.content || ""], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = data.filename || `session.${fmt}`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        detailTitleEl.textContent = `已下载 ${data.filename}`;
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadSuggestions() {
+      const listEl = document.getElementById("suggestionList");
+      const statusEl = document.getElementById("suggestionStatus");
+      statusEl.textContent = "加载用户反馈...";
+      try {
+        const data = await api("/api/admin/suggestions?limit=50");
+        const items = data.items || [];
+        try {
+          const unreadData = await api("/api/admin/suggestions?limit=100&unread_only=true");
+          attention.suggestionsUnread = (unreadData.items || []).length;
+        } catch {
+          attention.suggestionsUnread = items.filter((it) => !it.read_at).length;
+        }
+        updateAttentionUI();
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无用户反馈</div>`;
+          statusEl.textContent = "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => `
+          <div class="session-item">
+            <div class="uid">${esc(it.username)}${it.read_at ? "" : ' <span class="badge cooldown">未读</span>'}</div>
+            <div class="meta">${esc(it.content)}<br/>${esc(fmtTime(it.created_at))}</div>
+            ${it.read_at ? "" : `<div class="mod-actions"><button type="button" class="ok" data-read-sug="${esc(it.id)}">标为已读</button></div>`}
+          </div>
+        `).join("");
+        listEl.querySelectorAll("[data-read-sug]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await api(`/api/admin/suggestions/${encodeURIComponent(btn.getAttribute("data-read-sug"))}/read`, {
+                method: "POST",
+                body: "{}",
+              });
+              await loadSuggestions();
+              await loadAudit();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        const unread = attention.suggestionsUnread;
+        statusEl.textContent = unread
+          ? `共 ${items.length} 条 · 未读 ${unread}`
+          : `共 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadNoticesAdmin() {
+      const listEl = document.getElementById("noticeListAdmin");
+      const statusEl = document.getElementById("noticeStatusAdmin");
+      statusEl.textContent = "加载留言记录...";
+      try {
+        const data = await api("/api/admin/notices?limit=50");
+        const items = data.items || [];
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无留言</div>`;
+          statusEl.textContent = "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => `
+          <div class="session-item">
+            <div class="uid">→ ${esc(it.username)}${it.read_at ? "" : ' <span class="badge cooldown">未读</span>'}</div>
+            <div class="meta">${esc(it.content)}<br/>${esc(it.admin_username)} · ${esc(fmtTime(it.created_at))}</div>
+          </div>
+        `).join("");
+        statusEl.textContent = `最近 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadAudit() {
+      const listEl = document.getElementById("auditList");
+      const statusEl = document.getElementById("auditStatus");
+      const adminEl = document.getElementById("auditAdminFilter");
+      const sinceEl = document.getElementById("auditSinceFilter");
+      const untilEl = document.getElementById("auditUntilFilter");
+      statusEl.textContent = "加载操作日志...";
+      try {
+        const params = new URLSearchParams();
+        params.set("limit", "200");
+        const adminName = (adminEl && adminEl.value || "").trim();
+        const since = (sinceEl && sinceEl.value || "").trim();
+        const until = (untilEl && untilEl.value || "").trim();
+        if (adminName) params.set("admin_username", adminName);
+        if (since) params.set("since", since);
+        if (until) params.set("until", until);
+        const data = await api(`/api/admin/audit-logs?${params.toString()}`);
+        const items = data.items || [];
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无操作日志</div>`;
+          statusEl.textContent = "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => {
+          const label = it.action_label || it.action;
+          return `
+          <div class="session-item">
+            <div class="uid">${esc(label)} · ${esc(it.admin_username)}</div>
+            <div class="meta">
+              ${esc(it.target_type || "")} ${esc(it.target_id || "")}<br/>
+              ${esc(it.detail || "")}<br/>
+              ${esc(fmtTime(it.created_at))} · <code style="font-size:0.75rem;">${esc(it.action)}</code>
+            </div>
+          </div>`;
+        }).join("");
+        statusEl.textContent = `共 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadLlmUsage() {
+      const summaryEl = document.getElementById("usageSummary");
+      const barsEl = document.getElementById("usageBars");
+      const recentEl = document.getElementById("usageRecent");
+      const statusEl = document.getElementById("usageStatus");
+      if (!summaryEl || !statusEl) return;
+      statusEl.textContent = "加载用量...";
+      try {
+        const data = await api("/api/admin/llm-usage");
+        const buckets = [
+          { key: "today", label: "今日" },
+          { key: "last_7_days", label: "近 7 日" },
+          { key: "all_time", label: "累计" },
+        ];
+        summaryEl.innerHTML = buckets.map(({ key, label }) => {
+          const b = data[key] || {};
+          return `
+            <div class="health-item">
+              <div class="label">${label} · 调用</div>
+              <div class="value">${esc(b.calls || 0)}</div>
+            </div>
+            <div class="health-item">
+              <div class="label">${label} · Tokens</div>
+              <div class="value">${esc(b.total_tokens || 0)}</div>
+            </div>
+            <div class="health-item">
+              <div class="label">${label} · 估费(元)</div>
+              <div class="value">${esc(b.est_cost_cny || 0)}</div>
+            </div>`;
+        }).join("");
+        const maxTok = Math.max(
+          1,
+          ...(buckets.map(({ key }) => (data[key] && data[key].total_tokens) || 0))
+        );
+        if (barsEl) {
+          barsEl.innerHTML = buckets.map(({ key, label }) => {
+            const b = data[key] || {};
+            const pct = Math.min(100, Math.round(((b.total_tokens || 0) / maxTok) * 100));
+            return `
+              <div class="usage-bar-row">
+                <div class="bar-title">
+                  <span>${label}</span>
+                  <span style="color:var(--muted);">${esc(b.total_tokens || 0)} tok · ¥${esc(b.est_cost_cny || 0)}</span>
+                </div>
+                <div class="usage-bar-track"><div class="usage-bar-fill" style="width:${pct}%;"></div></div>
+              </div>`;
+          }).join("");
+        }
+        const recent = data.recent || [];
+        if (recentEl) {
+          if (!recent.length) {
+            recentEl.innerHTML = `<div class="empty">暂无明细</div>`;
+          } else {
+            recentEl.innerHTML = recent.map((it) => `
+              <div class="session-item">
+                <div class="uid">${esc(it.username || "-")} · ${esc(it.total_tokens || 0)} tok</div>
+                <div class="meta">
+                  in ${esc(it.prompt_tokens || 0)} / out ${esc(it.completion_tokens || 0)}
+                  · ¥${esc(it.est_cost_cny || 0)}<br/>
+                  ${esc(fmtTime(it.created_at))}
+                </div>
+              </div>
+            `).join("");
+          }
+        }
+        statusEl.textContent =
+          `模型 ${data.model || "-"} · 命中¥${data.price_input_cache_hit_per_million_cny ?? 0.02}/百万` +
+          ` · 未命中¥${data.price_input_cache_miss_per_million_cny ?? data.price_input_per_million_cny}/百万` +
+          ` · 输出¥${data.price_output_per_million_cny}/百万`;
+        const link = document.getElementById("deepseekUsageLink");
+        if (link && data.official_usage_url) {
+          link.href = data.official_usage_url;
+        }
+      } catch (err) {
+        summaryEl.innerHTML = `<div class="empty">加载失败</div>`;
+        if (barsEl) barsEl.innerHTML = "";
+        if (recentEl) recentEl.innerHTML = "";
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    let cachedEggStats = [];
+
+    function renderEggDetailList() {
+      const listEl = document.getElementById("eggList");
+      const statusEl = document.getElementById("eggStatus");
+      const kindEl = document.getElementById("eggKindSelect");
+      if (!listEl || !statusEl || !kindEl) return;
+      const kind = kindEl.value || "classic";
+      const egg = cachedEggStats.find((e) => e.kind === kind) || cachedEggStats[0];
+      if (!egg) {
+        listEl.innerHTML = `<div class="empty">暂无数据</div>`;
+        statusEl.textContent = "0";
+        return;
+      }
+      if (kindEl.value !== egg.kind) kindEl.value = egg.kind;
+      const items = egg.items || [];
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty">还没有人触发过「${esc(egg.kind_label || egg.kind)}」</div>`;
+        statusEl.textContent = `${egg.kind_label || egg.kind} · 0 人 · 0 次`;
+        return;
+      }
+      listEl.innerHTML = items.map((it) => `
+        <div class="session-item">
+          <div class="uid">${esc(it.username)} · ${esc(it.trigger_count)} 次</div>
+          <div class="meta">首次：${esc(fmtTime(it.first_triggered_at))} · 最近：${esc(fmtTime(it.last_triggered_at))}</div>
+        </div>
+      `).join("");
+      statusEl.textContent = `${egg.kind_label || egg.kind} · ${egg.unique_users} 人 · ${egg.total_triggers} 次`;
+    }
+
+    async function loadEasterEgg() {
+      const summaryEl = document.getElementById("eggSummary");
+      const listEl = document.getElementById("eggList");
+      const statusEl = document.getElementById("eggStatus");
+      const kindEl = document.getElementById("eggKindSelect");
+      statusEl.textContent = "加载彩蛋统计...";
+      try {
+        const data = await api("/api/admin/easter-egg?limit=50");
+        const eggs = data.eggs || [];
+        cachedEggStats = eggs.slice();
+        if (kindEl && eggs.length) {
+          const prev = kindEl.value;
+          kindEl.innerHTML = eggs.map((egg) =>
+            `<option value="${esc(egg.kind)}">${esc(egg.kind_label || egg.kind)}</option>`
+          ).join("");
+          if (eggs.some((e) => e.kind === prev)) kindEl.value = prev;
+        }
+        if (!eggs.length) {
+          summaryEl.innerHTML = `<div class="empty">暂无数据</div>`;
+          listEl.innerHTML = `<div class="empty">还没有人触发过彩蛋</div>`;
+          statusEl.textContent = "0";
+          return;
+        }
+        summaryEl.innerHTML = eggs.map((egg) => `
+          <div class="health-item ${egg.kind === "coffee" ? "ok" : ""}">
+            <div class="label">${esc(egg.kind_label || egg.kind)}</div>
+            <div class="value">${esc(egg.unique_users)} 人 / ${esc(egg.total_triggers)} 次</div>
+          </div>
+        `).join("");
+        renderEggDetailList();
+      } catch (err) {
+        cachedEggStats = [];
+        summaryEl.innerHTML = `<div class="empty">加载失败</div>`;
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    let cachedAchievementCatalog = [];
+
+    async function ensureAchievementCatalog() {
+      if (cachedAchievementCatalog.length) {
+        refreshAchievementIdSelect();
+        return cachedAchievementCatalog;
+      }
+      try {
+        const data = await api("/api/achievements/admin/catalog");
+        if (Array.isArray(data.items) && data.items.length) {
+          cachedAchievementCatalog = data.items;
+        }
+      } catch (_) {
+        try {
+          const data = await api("/api/achievements/admin?limit=1");
+          if (Array.isArray(data.catalog) && data.catalog.length) {
+            cachedAchievementCatalog = data.catalog;
+          }
+        } catch (__) { /* ignore */ }
+      }
+      refreshAchievementIdSelect();
+      return cachedAchievementCatalog;
+    }
+
+    async function loadAchievementsAdmin() {
+      const summaryEl = document.getElementById("achievementSummary");
+      const listEl = document.getElementById("achievementListAdmin");
+      const statusEl = document.getElementById("achievementStatusAdmin");
+      if (!summaryEl || !listEl || !statusEl) return;
+
+      await ensureAchievementCatalog();
+
+      const mode = getAchievementViewMode();
+      const userSel = document.getElementById("achievementUserSelect");
+      const achSel = document.getElementById("achievementIdSelect");
+      const username = mode === "user" ? ((userSel && userSel.value) || "").trim() : "";
+      const achievementId = mode === "achievement"
+        ? ((achSel && achSel.value) || "").trim()
+        : "";
+
+      statusEl.textContent = "加载成就...";
+      const params = new URLSearchParams({ limit: "200" });
+      if (username) params.set("username", username);
+      if (achievementId) params.set("achievement_id", achievementId);
+
+      try {
+        const data = await api(`/api/achievements/admin?${params.toString()}`);
+        if (Array.isArray(data.catalog) && data.catalog.length) {
+          cachedAchievementCatalog = data.catalog;
+        }
+        refreshAchievementSelects();
+
+        summaryEl.innerHTML = `
+          <div class="health-item ok">
+            <div class="label">解锁次数</div>
+            <div class="value">${esc(data.total_unlocks || 0)}</div>
+          </div>
+          <div class="health-item">
+            <div class="label">达成用户</div>
+            <div class="value">${esc(data.unique_users || 0)}</div>
+          </div>
+          <div class="health-item">
+            <div class="label">成就种类</div>
+            <div class="value">${esc(data.catalog_size || cachedAchievementCatalog.length || 0)}</div>
+          </div>
+        `;
+
+        const items = data.items || [];
+        if (data.mode === "idle" || (!username && !achievementId)) {
+          listEl.innerHTML = `<div class="empty">${
+            mode === "user" ? "请选择用户查看其达成的成就" : "请选择成就查看触发过的用户"
+          }</div>`;
+          statusEl.textContent = cachedAchievementCatalog.length
+            ? `成就目录 ${cachedAchievementCatalog.length} 项 · 等待选择`
+            : "等待选择";
+          return;
+        }
+
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">${
+            mode === "user"
+              ? `「${esc(data.filter_label || username)}」尚未达成任何成就`
+              : `暂无用户达成「${esc(data.filter_label || achievementId)}」`
+          }</div>`;
+          statusEl.textContent = "0";
+          return;
+        }
+
+        if (mode === "user") {
+          listEl.innerHTML = items.map((it) => `
+            <div style="padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.88rem;">
+              <div style="font-weight:600;">${esc(it.name)}</div>
+              <div style="color:var(--muted);font-size:0.78rem;margin-top:2px;">${esc(fmtTime(it.unlocked_at))}</div>
+              <div style="margin-top:4px;color:var(--muted);">${esc(it.flavor || "")}</div>
+              <div style="margin-top:2px;color:var(--muted);font-size:0.78rem;">条件：${esc(it.condition || "")}</div>
+            </div>
+          `).join("");
+          statusEl.textContent = `${esc(data.filter_label || username)} · 已达成 ${items.length} 个`;
+        } else {
+          listEl.innerHTML = items.map((it) => `
+            <div style="padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.88rem;">
+              <div style="font-weight:600;">${esc(it.username)}</div>
+              <div style="color:var(--muted);font-size:0.78rem;margin-top:2px;">达成时间：${esc(fmtTime(it.unlocked_at))}</div>
+            </div>
+          `).join("");
+          statusEl.textContent = `「${esc(data.filter_label || achievementId)}」· ${items.length} 人`;
+        }
+      } catch (err) {
+        summaryEl.innerHTML = `<div class="empty">加载失败</div>`;
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    function getAchievementViewMode() {
+      return (
+        document.querySelector('input[name="achievementViewMode"]:checked') || {}
+      ).value || "user";
+    }
+
+    function syncAchievementModeControls() {
+      const mode = getAchievementViewMode();
+      const userBox = document.getElementById("achievementUserControls");
+      const achBox = document.getElementById("achievementIdControls");
+      if (userBox) userBox.style.display = mode === "user" ? "flex" : "none";
+      if (achBox) achBox.style.display = mode === "achievement" ? "flex" : "none";
+      if (mode === "achievement") {
+        refreshAchievementIdSelect();
+      } else {
+        refreshAchievementUserSelect();
+      }
+    }
+
+    function refreshAchievementUserSelect() {
+      const sel = document.getElementById("achievementUserSelect");
+      const searchEl = document.getElementById("achievementUserSearch");
+      if (!sel) return;
+      const prev = sel.value;
+      const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+      sel.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "选择用户…";
+      sel.appendChild(placeholder);
+      for (const u of cachedAdminUsers) {
+        const name = u.username || "";
+        const pid = (u.public_id || "").trim();
+        const hay = `${name} ${pid}`.toLowerCase();
+        if (q && !hay.includes(q)) continue;
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = pid ? `${name}（${pid}）` : name;
+        sel.appendChild(opt);
+      }
+      if (prev && [...sel.options].some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function refreshAchievementIdSelect() {
+      const sel = document.getElementById("achievementIdSelect");
+      const searchEl = document.getElementById("achievementIdSearch");
+      if (!sel) return;
+      const prev = sel.value;
+      const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+      const source = Array.isArray(cachedAchievementCatalog) ? cachedAchievementCatalog : [];
+      let matched = source.filter((a) => {
+        const hay = `${a.name || ""} ${a.id || ""} ${a.condition || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+      // 搜索无命中时回退为全部，避免自动填充把列表筛空
+      if (q && !matched.length && source.length) {
+        matched = source.slice();
+      }
+      sel.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = source.length ? "选择成就…" : "成就目录加载中…";
+      sel.appendChild(placeholder);
+      for (const a of matched) {
+        const opt = document.createElement("option");
+        opt.value = a.id || "";
+        opt.textContent = a.name || a.id || "";
+        sel.appendChild(opt);
+      }
+      if (prev && [...sel.options].some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function fillUserSelect(sel, searchEl, placeholderText) {
+      if (!sel) return;
+      const prev = sel.value;
+      const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+      sel.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = placeholderText || "选择用户…";
+      sel.appendChild(placeholder);
+      for (const u of cachedAdminUsers) {
+        const name = u.username || "";
+        const pid = (u.public_id || "").trim();
+        const hay = `${name} ${pid}`.toLowerCase();
+        if (q && !hay.includes(q)) continue;
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = pid ? `${name}（${pid}）` : name;
+        sel.appendChild(opt);
+      }
+      if (prev && [...sel.options].some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function fillAchievementSelect(sel, searchEl, placeholderText) {
+      if (!sel) return;
+      const prev = sel.value;
+      const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+      const source = Array.isArray(cachedAchievementCatalog) ? cachedAchievementCatalog : [];
+      let matched = source.filter((a) => {
+        const hay = `${a.name || ""} ${a.id || ""} ${a.condition || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+      if (q && !matched.length && source.length) {
+        matched = source.slice();
+      }
+      sel.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = source.length
+        ? (placeholderText || "选择成就…")
+        : "成就目录加载中…";
+      sel.appendChild(placeholder);
+      for (const a of matched) {
+        const opt = document.createElement("option");
+        opt.value = a.id || "";
+        opt.textContent = a.name || a.id || "";
+        sel.appendChild(opt);
+      }
+      if (prev && [...sel.options].some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function refreshGrantAchievementSelects() {
+      fillUserSelect(
+        document.getElementById("grantAchievementUserSelect"),
+        document.getElementById("grantAchievementUserSearch"),
+        "选择用户…"
+      );
+      fillAchievementSelect(
+        document.getElementById("grantAchievementIdSelect"),
+        document.getElementById("grantAchievementIdSearch"),
+        "选择成就…"
+      );
+    }
+
+    async function grantAchievementAdmin() {
+      const statusEl = document.getElementById("grantAchievementStatus");
+      const userSel = document.getElementById("grantAchievementUserSelect");
+      const achSel = document.getElementById("grantAchievementIdSelect");
+      const btn = document.getElementById("grantAchievementBtn");
+      if (!statusEl || !userSel || !achSel) return;
+      const username = (userSel.value || "").trim();
+      const achievementId = (achSel.value || "").trim();
+      if (!username || !achievementId) {
+        statusEl.textContent = "请先选择用户和成就";
+        return;
+      }
+      if (btn) btn.disabled = true;
+      statusEl.textContent = "授予中…";
+      try {
+        const data = await api("/api/achievements/admin/grant", {
+          method: "POST",
+          body: JSON.stringify({
+            username,
+            achievement_id: achievementId,
+          }),
+        });
+        statusEl.textContent = data.message || (data.already_had ? "该用户已拥有此成就" : "已授予");
+        await loadAchievementsAdmin();
+      } catch (err) {
+        statusEl.textContent = err.message || String(err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function refreshAchievementSelects() {
+      refreshAchievementUserSelect();
+      refreshAchievementIdSelect();
+      refreshGrantAchievementSelects();
+    }
+
+    async function loadAnnouncements() {
+      const listEl = document.getElementById("announcementList");
+      const statusEl = document.getElementById("announcementStatus");
+      statusEl.textContent = "加载公告...";
+      try {
+        const data = await api("/api/admin/announcements?limit=50");
+        const items = data.items || [];
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无已发公告</div>`;
+          statusEl.textContent = "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => `
+          <div class="session-item">
+            <div class="uid">${esc(it.admin_username)} · ${esc(fmtTime(it.created_at))}</div>
+            <div class="meta">${esc(it.content)}<br/>已读 ${esc(it.read_count)} / ${esc(it.recipient_count)}</div>
+            <div style="margin-top:8px;">
+              <button type="button" class="secondary" data-del-ann="${esc(it.id)}">删除</button>
+            </div>
+          </div>
+        `).join("");
+        listEl.querySelectorAll("[data-del-ann]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del-ann") || "";
+            if (!id) return;
+            if (!confirm("删除后用户端对应公告记录也会移除，确认删除？")) return;
+            try {
+              await api(`/api/admin/announcements/${encodeURIComponent(id)}`, { method: "DELETE" });
+              statusEl.textContent = "已删除公告";
+              await loadAnnouncements();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        statusEl.textContent = `共 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function publishAnnouncement() {
+      const input = document.getElementById("announcementInput");
+      const statusEl = document.getElementById("announcementStatus");
+      const content = (input.value || "").trim();
+      if (!content) {
+        errorEl.textContent = "公告内容不能为空";
+        return;
+      }
+      if (!confirm("确认向所有已注册用户发布这条公告？")) return;
+      try {
+        const data = await api("/api/admin/announcements", {
+          method: "POST",
+          body: JSON.stringify({ content }),
+        });
+        input.value = "";
+        statusEl.textContent = data.message || "已发布";
+        errorEl.textContent = "";
+        await loadAnnouncements();
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadVersionNotes() {
+      const listEl = document.getElementById("versionNoteList");
+      const statusEl = document.getElementById("versionNoteStatus");
+      if (!listEl || !statusEl) return;
+      statusEl.textContent = "加载更新说明...";
+      try {
+        const data = await api("/api/admin/version-notes?limit=50");
+        const items = data.items || [];
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无更新说明</div>`;
+          statusEl.textContent = "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => `
+          <div class="session-item">
+            <div class="uid">${esc(it.title)} · ${esc(fmtTime(it.created_at))}</div>
+            <div class="meta">${esc(it.admin_username)}<br/>${esc(it.content)}</div>
+            <div style="margin-top:8px;">
+              <button type="button" class="secondary" data-del-vn="${esc(it.id)}">删除</button>
+            </div>
+          </div>
+        `).join("");
+        listEl.querySelectorAll("[data-del-vn]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del-vn") || "";
+            if (!id) return;
+            if (!confirm("确认删除这条更新说明？用户端将不再显示。")) return;
+            try {
+              await api(`/api/admin/version-notes/${encodeURIComponent(id)}`, { method: "DELETE" });
+              statusEl.textContent = "已删除";
+              await loadVersionNotes();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        statusEl.textContent = `共 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadOwnerStatus() {
+      const listEl = document.getElementById("ownerStatusList");
+      const statusEl = document.getElementById("ownerStatusStatus");
+      if (!listEl || !statusEl) return;
+      statusEl.textContent = "加载近况...";
+      try {
+        const data = await api("/api/admin/owner-status");
+        const items = data.items || [];
+        const purged = data.purged || 0;
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无近况</div>`;
+          statusEl.textContent = purged
+            ? `0 条（已清理过期小事 ${purged} 条）`
+            : "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => {
+          const kindLabel = it.kind === "major" ? "大事" : "小事";
+          const badge = it.kind === "major"
+            ? `<span class="badge admin">大事</span>`
+            : `<span class="badge cooldown">小事</span>`;
+          const exp = it.expires_at
+            ? `<br/>有效至：${esc(fmtTime(it.expires_at))}`
+            : "<br/>永久保存";
+          return `
+          <div class="session-item">
+            <div class="uid">${badge}${esc(kindLabel)} · ${esc(fmtTime(it.updated_at))}</div>
+            <div class="meta">${esc(it.content)}${exp}</div>
+            <div class="mod-actions" style="margin-top:8px;">
+              <button type="button" class="secondary" data-edit-os="${esc(it.id)}">修改</button>
+              <button type="button" class="danger" data-del-os="${esc(it.id)}">删除</button>
+            </div>
+          </div>`;
+        }).join("");
+
+        listEl.querySelectorAll("[data-edit-os]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-edit-os") || "";
+            const row = items.find((x) => String(x.id) === String(id));
+            if (!row) return;
+            const nextKind = prompt(
+              "类型：minor=小事（15天），major=大事（永久）",
+              row.kind || "minor"
+            );
+            if (nextKind == null) return;
+            const nextContent = prompt("近况内容：", row.content || "");
+            if (nextContent == null) return;
+            const text = nextContent.trim();
+            if (!text) {
+              errorEl.textContent = "近况内容不能为空";
+              return;
+            }
+            try {
+              await api(`/api/admin/owner-status/${encodeURIComponent(id)}`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                  kind: (nextKind || "").trim().toLowerCase(),
+                  content: text,
+                }),
+              });
+              statusEl.textContent = "已更新";
+              errorEl.textContent = "";
+              await loadOwnerStatus();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-os]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del-os") || "";
+            if (!id || !confirm("确认删除这条近况？AI镜像聊天助手将不再复述它。")) return;
+            try {
+              await api(`/api/admin/owner-status/${encodeURIComponent(id)}`, {
+                method: "DELETE",
+              });
+              statusEl.textContent = "已删除";
+              await loadOwnerStatus();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+
+        statusEl.textContent = purged
+          ? `共 ${items.length} 条（已清理过期小事 ${purged} 条）`
+          : `共 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function addOwnerStatus() {
+      const kindEl = document.getElementById("ownerStatusKind");
+      const contentEl = document.getElementById("ownerStatusContent");
+      const statusEl = document.getElementById("ownerStatusStatus");
+      const kind = (kindEl && kindEl.value) || "minor";
+      const content = ((contentEl && contentEl.value) || "").trim();
+      if (!content) {
+        errorEl.textContent = "近况内容不能为空";
+        return;
+      }
+      try {
+        const data = await api("/api/admin/owner-status", {
+          method: "POST",
+          body: JSON.stringify({ kind, content }),
+        });
+        if (contentEl) contentEl.value = "";
+        statusEl.textContent = data.message || "已添加";
+        errorEl.textContent = "";
+        await loadOwnerStatus();
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function publishVersionNote() {
+      const titleEl = document.getElementById("versionNoteTitle");
+      const contentEl = document.getElementById("versionNoteContent");
+      const statusEl = document.getElementById("versionNoteStatus");
+      const title = (titleEl.value || "").trim();
+      const content = (contentEl.value || "").trim();
+      if (!title || !content) {
+        errorEl.textContent = "标题与内容都不能为空";
+        return;
+      }
+      if (!confirm("确认发布这条更新说明？用户可在设置「版本与已知问题」中查看（不会弹窗）。")) return;
+      try {
+        const data = await api("/api/admin/version-notes", {
+          method: "POST",
+          body: JSON.stringify({ title, content }),
+        });
+        titleEl.value = "";
+        contentEl.value = "";
+        statusEl.textContent = data.message || "已发布";
+        errorEl.textContent = "";
+        await loadVersionNotes();
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function runAdminSearch() {
+      const q = (document.getElementById("adminSearchInput").value || "").trim();
+      if (!q) {
+        await loadSessions();
+        return;
+      }
+      listStatusEl.textContent = "搜索中...";
+      try {
+        const data = await api(`/api/sessions/search?q=${encodeURIComponent(q)}&limit=50`);
+        const items = data.items || [];
+        if (!items.length) {
+          sessionListEl.innerHTML = `<div class="empty">未找到结果</div>`;
+          listStatusEl.textContent = "0 条";
+          return;
+        }
+        sessionListEl.innerHTML = items.map((it) => `
+          <div class="session-item clickable" data-id="${esc(it.session_id)}" data-mid="${esc(it.message_id)}">
+            <div class="uid">${esc(it.username || it.user_id)} · ${esc(it.role)}</div>
+            <div class="meta">${esc(it.content_preview)}<br/>${esc(fmtTime(it.created_at))}</div>
+          </div>
+        `).join("");
+        sessionListEl.querySelectorAll(".session-item").forEach((node) => {
+          node.addEventListener("click", () => loadHistory(node.dataset.id, node.dataset.mid || null));
+        });
+        listStatusEl.textContent = `搜索「${q}」共 ${items.length} 条`;
+      } catch (err) {
+        listStatusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function copyCurrent() {
+      if (!currentHistory) {
+        errorEl.textContent = "请先选择会话";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(currentHistory, null, 2));
+        detailTitleEl.textContent = "已复制当前会话 JSON";
+      } catch {
+        errorEl.textContent = "复制失败";
+      }
+    }
+
+    async function deleteCurrentSession() {
+      if (!currentSessionId) {
+        errorEl.textContent = "请先选择会话";
+        return;
+      }
+      const ok = confirm(
+        `确认删除当前会话？\n${currentSessionId}\n消息将一并删除且不可恢复。`
+      );
+      if (!ok) return;
+      try {
+        const data = await api(
+          `/api/sessions/${encodeURIComponent(currentSessionId)}`,
+          { method: "DELETE" }
+        );
+        detailTitleEl.textContent = `已删除会话（消息 ${data.message_count} 条）`;
+        currentSessionId = null;
+        currentHistory = null;
+        messagesEl.innerHTML = `<div class="empty">暂无内容</div>`;
+        await loadUsers();
+        await loadSessions();
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadInviteCodes() {
+      const listEl = document.getElementById("inviteList");
+      const statusEl = document.getElementById("inviteStatus");
+      if (!listEl || !statusEl) return;
+      statusEl.textContent = "加载邀请码...";
+      try {
+        const data = await api("/api/admin/invite-codes");
+        const items = data.items || [];
+        const purged = data.purged || 0;
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无邀请码</div>`;
+          statusEl.textContent = purged
+            ? `0 条（已清理过期无主 ${purged} 条）`
+            : "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => {
+          const bound = !!it.bound;
+          const badge = bound
+            ? `<span class="badge admin">已绑定</span>`
+            : `<span class="badge cooldown">无主</span>`;
+          const meta = bound
+            ? `绑定用户：${esc(it.bound_username || "-")} · 绑定于 ${esc(fmtTime(it.bound_at))}`
+            : `未使用 · 将于 ${esc(fmtTime(it.expires_at) || "-")} 过期`;
+          const delBtn = bound
+            ? ""
+            : `<button type="button" class="danger" data-del-invite="${esc(it.id)}">删除</button>`;
+          return `
+            <div class="session-item">
+              <div class="uid">${badge}<code style="font-size:1.05rem;letter-spacing:0.08em;">${esc(it.code)}</code></div>
+              <div class="meta">
+                创建：${esc(fmtTime(it.created_at))} · 操作者 ${esc(it.created_by)}<br/>
+                ${meta}
+              </div>
+              ${delBtn ? `<div class="mod-actions" style="margin-top:8px;">${delBtn}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+        listEl.querySelectorAll("[data-del-invite]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del-invite") || "";
+            if (!id || !confirm("确认删除该无主邀请码？")) return;
+            try {
+              await api(`/api/admin/invite-codes/${encodeURIComponent(id)}`, {
+                method: "DELETE",
+              });
+              statusEl.textContent = "已删除";
+              await loadInviteCodes();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        const boundN = items.filter((x) => x.bound).length;
+        statusEl.textContent = purged
+          ? `共 ${items.length} 条（已绑定 ${boundN}）· 清理过期 ${purged}`
+          : `共 ${items.length} 条（已绑定 ${boundN}）`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function generateInviteCode() {
+      const pwdEl = document.getElementById("inviteAdminPassword");
+      const statusEl = document.getElementById("inviteStatus");
+      const password = (pwdEl && pwdEl.value) || "";
+      if (!password) {
+        errorEl.textContent = "请先输入管理员登录密码再生成邀请码";
+        return;
+      }
+      if (!confirm("确认生成新的邀请码？将验证你的登录密码。")) return;
+      try {
+        const data = await api("/api/admin/invite-codes", {
+          method: "POST",
+          body: JSON.stringify({ password }),
+        });
+        if (pwdEl) pwdEl.value = "";
+        errorEl.textContent = "";
+        statusEl.textContent = `${data.message || "已生成"}：${(data.item && data.item.code) || ""}`;
+        await loadInviteCodes();
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadBannerAdmin() {
+      const input = document.getElementById("bannerContentInput");
+      const statusEl = document.getElementById("bannerStatus");
+      if (!input || !statusEl) return;
+      try {
+        const data = await api("/api/admin/banner");
+        input.value = data.content || "";
+        statusEl.textContent = data.updated_at
+          ? `上次更新：${fmtTime(data.updated_at)}`
+          : "使用默认文案（尚未自定义）";
+      } catch (err) {
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function saveBannerAdmin() {
+      const input = document.getElementById("bannerContentInput");
+      const statusEl = document.getElementById("bannerStatus");
+      const content = (input && input.value || "").trim();
+      if (!content) {
+        errorEl.textContent = "横幅内容不能为空";
+        return;
+      }
+      try {
+        const data = await api("/api/admin/banner", {
+          method: "PATCH",
+          body: JSON.stringify({ content }),
+        });
+        errorEl.textContent = "";
+        statusEl.textContent = `已保存 · ${fmtTime(data.updated_at) || "刚刚"}`;
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function loadInviteRequests() {
+      const listEl = document.getElementById("inviteRequestList");
+      const statusEl = document.getElementById("inviteRequestStatus");
+      const filterEl = document.getElementById("inviteRequestFilter");
+      if (!listEl || !statusEl) return;
+      const status = (filterEl && filterEl.value) || "pending";
+      statusEl.textContent = "加载申请...";
+      try {
+        const q = status === "all" ? "all" : status;
+        const data = await api(`/api/admin/invite-requests?status=${encodeURIComponent(q)}`);
+        const items = data.items || [];
+        if (status === "pending") {
+          attention.invitePending = items.length;
+        } else if (status === "all") {
+          attention.invitePending = items.filter((it) => it.status === "pending").length;
+        } else {
+          try {
+            const pend = await api("/api/admin/invite-requests?status=pending");
+            attention.invitePending = (pend.items || []).length;
+          } catch {
+            /* keep previous */
+          }
+        }
+        updateAttentionUI();
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">暂无申请</div>`;
+          statusEl.textContent = "0 条";
+          return;
+        }
+        listEl.innerHTML = items.map((it) => {
+          const stLabel = it.status === "pending"
+            ? "待处理"
+            : it.status === "approved"
+              ? "已通过"
+              : "已拒绝";
+          const note = it.note ? `<br/>说明：${esc(it.note)}` : "";
+          const code = it.invite_code
+            ? `<br/>邀请码：<code>${esc(it.invite_code)}</code>`
+            : "";
+          const msg = it.admin_message ? `<br/>${esc(it.admin_message)}` : "";
+          const actions = it.status === "pending"
+            ? `<div class="mod-actions" style="margin-top:8px;">
+                <button type="button" class="ok" data-approve-req="${esc(it.id)}">通过并生成码</button>
+                <button type="button" class="danger" data-reject-req="${esc(it.id)}">拒绝</button>
+              </div>`
+            : "";
+          return `
+            <div class="session-item">
+              <div class="uid">${esc(it.username)} <span class="badge cooldown">${stLabel}</span></div>
+              <div class="meta">
+                申请于 ${esc(fmtTime(it.created_at))}${note}${code}${msg}
+              </div>
+              ${actions}
+            </div>
+          `;
+        }).join("");
+        listEl.querySelectorAll("[data-approve-req]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-approve-req") || "";
+            if (!id) return;
+            if (!confirm("确认通过？将验证管理员密码后生成邀请码并留言通知用户。")) return;
+            const password = prompt("请输入管理员登录密码以生成邀请码：");
+            if (password == null) return;
+            if (!String(password).trim()) {
+              errorEl.textContent = "须填写管理员密码";
+              return;
+            }
+            try {
+              const data = await api(`/api/admin/invite-requests/${encodeURIComponent(id)}/approve`, {
+                method: "POST",
+                body: JSON.stringify({ password: String(password) }),
+              });
+              statusEl.textContent = data.message || "已通过";
+              errorEl.textContent = "";
+              await loadInviteRequests();
+              await loadInviteCodes();
+              await loadAudit();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        listEl.querySelectorAll("[data-reject-req]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-reject-req") || "";
+            if (!id) return;
+            const reason = prompt("拒绝原因（可选）：") || "";
+            try {
+              await api(`/api/admin/invite-requests/${encodeURIComponent(id)}/reject`, {
+                method: "POST",
+                body: JSON.stringify({ reason: reason.trim() || null }),
+              });
+              statusEl.textContent = "已拒绝";
+              await loadInviteRequests();
+            } catch (err) {
+              errorEl.textContent = err.message || String(err);
+            }
+          });
+        });
+        statusEl.textContent = attention.invitePending && status === "pending"
+          ? `待处理 ${items.length} 条`
+          : `共 ${items.length} 条`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">加载失败</div>`;
+        statusEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function broadcastOnlineNotice() {
+      const input = document.getElementById("broadcastNoticeInput");
+      const statusEl = document.getElementById("broadcastNoticeStatus");
+      const content = (input && input.value || "").trim();
+      if (!content) {
+        errorEl.textContent = "留言不能为空";
+        return;
+      }
+      if (!confirm("确认向当前所有在线非管理员用户群发留言？")) return;
+      try {
+        const data = await api("/api/admin/notices/broadcast-online", {
+          method: "POST",
+          body: JSON.stringify({ content }),
+        });
+        errorEl.textContent = "";
+        if (input) input.value = "";
+        if (statusEl) statusEl.textContent = data.message || `已发送 ${data.sent || 0} 条`;
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    }
+
+    async function enterAdmin() {
+      showApp();
+      await loadHealth();
+      await loadUsers();
+      await loadBannerAdmin();
+      await loadInviteCodes();
+      await loadInviteRequests();
+      await loadPasswordResets();
+      await loadOnline();
+      await loadFeedbackStats();
+      await loadSuggestions();
+      await loadNoticesAdmin();
+      await loadEasterEgg();
+      await loadAchievementsAdmin();
+      await loadOwnerStatus();
+      await loadVersionNotes();
+      await loadAnnouncements();
+      await loadLlmUsage();
+      await loadAudit();
+      await loadSessions();
+      if (!healthTimer) {
+        healthTimer = setInterval(loadHealth, 15000);
+      }
+      if (!modTimer) {
+        modTimer = setInterval(() => {
+          loadPasswordResets();
+          loadOnline();
+          loadUsers();
+          loadInviteCodes();
+          loadInviteRequests();
+          loadSuggestions();
+          loadNoticesAdmin();
+          loadEasterEgg();
+          loadAchievementsAdmin();
+          loadOwnerStatus();
+          loadVersionNotes();
+          loadAnnouncements();
+          loadLlmUsage();
+        }, 20000);
+      }
+    }
+
+    async function restoreSession() {
+      if (!token) {
+        showAuth();
+        return;
+      }
+      try {
+        const me = await api("/api/auth/me");
+        if (!me.is_admin) {
+          clearAuth();
+          showAuth("该账号不是管理员");
+          return;
+        }
+        currentUser = me;
+        localStorage.setItem(USER_KEY, JSON.stringify(me));
+        await enterAdmin();
+      } catch (err) {
+        clearAuth();
+        showAuth(err.message || "登录已失效，请重新登录");
+      }
+    }
+
+    adminLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminAuthError.textContent = "";
+      const username = adminUsernameEl.value.trim();
+      const password = adminPasswordEl.value;
+      try {
+        const data = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ username, password }),
+        });
+        if (!data.user || !data.user.is_admin) {
+          clearAuth();
+          adminAuthError.textContent = "该账号不是管理员，无法进入管理台";
+          return;
+        }
+        saveAuth(data);
+        adminPasswordEl.value = "";
+        await enterAdmin();
+      } catch (err) {
+        if (err && err.offline) {
+          adminAuthError.textContent = SERVICE_DOWN_MSG;
+          return;
+        }
+        adminAuthError.textContent = safeUiError(err && err.message ? err.message : err);
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      try {
+        if (token) {
+          await api("/api/auth/logout", { method: "POST" });
+        }
+      } catch (_) { /* ignore */ }
+      clearAuth();
+      showAuth("已退出");
+    });
+
+    document.getElementById("adminThemeBtn")?.addEventListener("click", toggleTheme);
+
+    document.getElementById("refreshHealthBtn").addEventListener("click", loadHealth);
+    document.getElementById("refreshUsersBtn").addEventListener("click", loadUsers);
+    document.getElementById("refreshInviteBtn").addEventListener("click", loadInviteCodes);
+    document.getElementById("generateInviteBtn").addEventListener("click", generateInviteCode);
+    document.getElementById("refreshBannerBtn")?.addEventListener("click", loadBannerAdmin);
+    document.getElementById("saveBannerBtn")?.addEventListener("click", saveBannerAdmin);
+    document.getElementById("refreshInviteRequestBtn")?.addEventListener("click", loadInviteRequests);
+    document.getElementById("inviteRequestFilter")?.addEventListener("change", loadInviteRequests);
+    document.getElementById("broadcastNoticeBtn")?.addEventListener("click", broadcastOnlineNotice);
+    document.getElementById("refreshResetsBtn").addEventListener("click", loadPasswordResets);
+    document.getElementById("refreshOnlineBtn").addEventListener("click", loadOnline);
+    document.getElementById("refreshFeedbackBtn").addEventListener("click", loadFeedbackStats);
+    document.getElementById("refreshSuggestionsBtn").addEventListener("click", loadSuggestions);
+    document.getElementById("refreshNoticesBtn").addEventListener("click", loadNoticesAdmin);
+    document.getElementById("refreshEggBtn").addEventListener("click", loadEasterEgg);
+    document.getElementById("refreshAchievementsBtn")?.addEventListener("click", loadAchievementsAdmin);
+    document.querySelectorAll('input[name="achievementViewMode"]').forEach((el) => {
+      el.addEventListener("change", async () => {
+        syncAchievementModeControls();
+        if (getAchievementViewMode() === "achievement") {
+          await ensureAchievementCatalog();
+        }
+        await loadAchievementsAdmin();
+      });
+    });
+    document.getElementById("achievementUserSelect")?.addEventListener("change", loadAchievementsAdmin);
+    document.getElementById("achievementIdSelect")?.addEventListener("change", loadAchievementsAdmin);
+    document.getElementById("achievementUserSearch")?.addEventListener("input", () => {
+      refreshAchievementUserSelect();
+    });
+    document.getElementById("achievementIdSearch")?.addEventListener("input", () => {
+      refreshAchievementIdSelect();
+    });
+    document.getElementById("grantAchievementUserSearch")?.addEventListener("input", () => {
+      refreshGrantAchievementSelects();
+    });
+    document.getElementById("grantAchievementIdSearch")?.addEventListener("input", () => {
+      refreshGrantAchievementSelects();
+    });
+    document.getElementById("grantAchievementBtn")?.addEventListener("click", grantAchievementAdmin);
+    syncAchievementModeControls();
+    document.getElementById("eggKindSelect").addEventListener("change", renderEggDetailList);
+    document.getElementById("refreshOwnerStatusBtn").addEventListener("click", loadOwnerStatus);
+    document.getElementById("addOwnerStatusBtn").addEventListener("click", addOwnerStatus);
+    document.getElementById("refreshAnnouncementsBtn").addEventListener("click", loadAnnouncements);
+    document.getElementById("publishAnnouncementBtn").addEventListener("click", publishAnnouncement);
+    document.getElementById("refreshVersionNotesBtn").addEventListener("click", loadVersionNotes);
+    document.getElementById("publishVersionNoteBtn").addEventListener("click", publishVersionNote);
+    document.getElementById("refreshAuditBtn").addEventListener("click", loadAudit);
+    document.getElementById("applyAuditFilterBtn")?.addEventListener("click", loadAudit);
+    document.getElementById("clearAuditFilterBtn")?.addEventListener("click", () => {
+      const a = document.getElementById("auditAdminFilter");
+      const s = document.getElementById("auditSinceFilter");
+      const u = document.getElementById("auditUntilFilter");
+      if (a) a.value = "";
+      if (s) s.value = "";
+      if (u) u.value = "";
+      loadAudit();
+    });
+    document.getElementById("refreshUsageBtn")?.addEventListener("click", loadLlmUsage);
+    document.querySelectorAll(".admin-section > .section-head").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const section = btn.closest(".admin-section");
+        if (!section) return;
+        const open = section.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    });
+    document.getElementById("adminSearchBtn").addEventListener("click", runAdminSearch);
+    document.getElementById("adminSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runAdminSearch();
+    });
+    document.getElementById("refreshSessionsBtn").addEventListener("click", loadSessions);
+    document.getElementById("applyUserFilterBtn").addEventListener("click", () => {
+      const typed = userFilterEl.value.trim();
+      const selected = (userFilterSelectEl && userFilterSelectEl.value) || "";
+      if (typed && selected && typed !== selected) {
+        userFilterSelectEl.value = "";
+      }
+      loadSessions();
+    });
+    if (userFilterSelectEl) {
+      userFilterSelectEl.addEventListener("change", () => {
+        const selected = userFilterSelectEl.value || "";
+        if (selected) userFilterEl.value = selected;
+        loadSessions();
+      });
+    }
+    document.getElementById("clearFilterBtn").addEventListener("click", () => {
+      userFilterEl.value = "";
+      if (userFilterSelectEl) userFilterSelectEl.value = "";
+      document.getElementById("adminSearchInput").value = "";
+      loadSessions();
+    });
+    document.getElementById("reloadHistoryBtn").addEventListener("click", () => {
+      if (currentSessionId) loadHistory(currentSessionId, pendingHighlightMessageId);
+    });
+    document.getElementById("addSessionAnnoBtn").addEventListener("click", async () => {
+      if (!currentSessionId) {
+        errorEl.textContent = "请先选择会话";
+        return;
+      }
+      const input = document.getElementById("sessionAnnoInput");
+      const content = (input.value || "").trim();
+      if (!content) {
+        errorEl.textContent = "批注不能为空";
+        return;
+      }
+      try {
+        await api(`/api/admin/sessions/${encodeURIComponent(currentSessionId)}/annotations`, {
+          method: "POST",
+          body: JSON.stringify({ content }),
+        });
+        input.value = "";
+        await loadHistory(currentSessionId, pendingHighlightMessageId);
+        await loadAudit();
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+      }
+    });
+    document.getElementById("saveBtn").addEventListener("click", saveCurrent);
+    document.getElementById("exportMdBtn").addEventListener("click", () => downloadExport("markdown"));
+    document.getElementById("exportTxtBtn").addEventListener("click", () => downloadExport("txt"));
+    document.getElementById("copyBtn").addEventListener("click", copyCurrent);
+    document.getElementById("deleteSessionBtn").addEventListener("click", deleteCurrentSession);
+    userFilterEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const typed = userFilterEl.value.trim();
+        const selected = (userFilterSelectEl && userFilterSelectEl.value) || "";
+        if (typed && selected && typed !== selected) {
+          userFilterSelectEl.value = "";
+        }
+        loadSessions();
+      }
+    });
+
+    restoreSession();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+name = "persona-chat-offline-gate"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+# 开源示例：请改成你自己的域名路由
+[[routes]]
+pattern = "chat.example.com/*"
+zone_name = "example.com"
