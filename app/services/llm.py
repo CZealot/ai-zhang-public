@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -10,6 +11,9 @@ import httpx
 from app.config import get_settings
 
 logger = logging.getLogger(__name__)
+
+# 上游过载 / 临时不可用 / 限流：值得短退避后重试
+_RETRYABLE_STATUS = frozenset({429, 502, 503})
 
 
 class LLMError(Exception):
@@ -72,11 +76,31 @@ def chat_completion(messages: list[dict[str, str]]) -> ChatCompletionResult:
     headers = _chat_request_headers()
     payload = _chat_request_payload(messages)
 
+    max_attempts = max(1, int(settings.llm_retry_max_attempts))
+    backoff = max(0.0, float(settings.llm_retry_backoff_seconds))
+    data: dict | None = None
+
     try:
         with httpx.Client(timeout=settings.llm_timeout_seconds) as client:
-            response = client.post(url, headers=headers, json=payload)
-            response.raise_for_status()
-            data = response.json()
+            for attempt in range(1, max_attempts + 1):
+                response = client.post(url, headers=headers, json=payload)
+                status = response.status_code
+                if status in _RETRYABLE_STATUS and attempt < max_attempts:
+                    wait_s = backoff * attempt
+                    logger.warning(
+                        "LLM HTTP %s (attempt %s/%s), retry in %.1fs: %s",
+                        status,
+                        attempt,
+                        max_attempts,
+                        wait_s,
+                        (response.text or "")[:200],
+                    )
+                    if wait_s > 0:
+                        time.sleep(wait_s)
+                    continue
+                response.raise_for_status()
+                data = response.json()
+                break
     except httpx.TimeoutException as exc:
         raise LLMError("LLM 请求超时") from exc
     except httpx.HTTPStatusError as exc:
@@ -84,6 +108,9 @@ def chat_completion(messages: list[dict[str, str]]) -> ChatCompletionResult:
         raise LLMError(f"LLM HTTP 错误 {exc.response.status_code}: {detail}") from exc
     except httpx.RequestError as exc:
         raise LLMError(f"LLM 网络错误: {exc}") from exc
+
+    if data is None:
+        raise LLMError("LLM 请求失败（无响应）")
 
     try:
         content = data["choices"][0]["message"]["content"]

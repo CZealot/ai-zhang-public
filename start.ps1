@@ -137,12 +137,14 @@ function Resolve-Cloudflared {
 function Wait-Health([int]$timeoutSec = 60) {
     $deadline = (Get-Date).AddSeconds($timeoutSec)
     while ((Get-Date) -lt $deadline) {
+        # SilentlyContinue：避免 $ErrorActionPreference=Stop 时把偶发超时打进 start-last 转录
         try {
-            $resp = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 2
-            return $resp
+            $resp = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 5 -ErrorAction SilentlyContinue
+            if ($null -ne $resp) { return $resp }
         } catch {
-            Start-Sleep -Milliseconds 500
+            # still warming up
         }
+        Start-Sleep -Milliseconds 800
     }
     return $null
 }
@@ -304,11 +306,12 @@ function Wait-PublicHealth([string]$baseUrl, [int]$timeoutSec = 60) {
     $deadline = (Get-Date).AddSeconds($timeoutSec)
     while ((Get-Date) -lt $deadline) {
         try {
-            $resp = Invoke-RestMethod -Uri $url -TimeoutSec 5
+            $resp = Invoke-RestMethod -Uri $url -TimeoutSec 10 -ErrorAction SilentlyContinue
             if ($resp) { return $true }
         } catch {
-            Start-Sleep -Milliseconds 800
+            # tunnel / DNS still warming up
         }
+        Start-Sleep -Milliseconds 1000
     }
     return $false
 }
@@ -606,9 +609,13 @@ try {
         $backendAlive = $false
         if ($serverProc -and -not $serverProc.HasExited) {
             try {
-                $null = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 2
-                $backendAlive = $true
-                $failCount = 0
+                $probe = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 5 -ErrorAction SilentlyContinue
+                if ($null -ne $probe) {
+                    $backendAlive = $true
+                    $failCount = 0
+                } else {
+                    $failCount++
+                }
             } catch {
                 $failCount++
             }

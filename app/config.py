@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     llm_model: str = "deepseek-v4-flash"
     llm_thinking_enabled: bool = False
     llm_timeout_seconds: int = 90
+    # 上游繁忙（503/502/429）时自动重试：总尝试次数含首次；退避约 backoff * attempt 秒
+    llm_retry_max_attempts: int = 3
+    llm_retry_backoff_seconds: float = 1.5
     llm_max_tokens: int = 2048
     llm_temperature: float = 0.85
     # DeepSeek V4 Flash 官方单价（元 / 百万 tokens）
